@@ -1006,32 +1006,48 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
                 <span className="size-2 shrink-0 rounded-[2px]" style={{ background: item.color }} />
                 {item.meta}
               </p>
-              {shown === n - 1 && (
-                <div className="pointer-events-auto relative mt-5 h-28 w-full max-w-sm overflow-hidden rounded-md border border-white/20 @lg:mt-0 @lg:absolute @lg:right-0 @lg:bottom-0 @lg:h-36 @lg:w-72">
-                  <DitherVeil
-                    src="/dither-veil-art.svg"
-                    pattern="bayer"
-                    pixelSize={3}
-                    palette="duotone"
-                    inkColor="#050505"
-                    paperColor="#f4f4f5"
-                    revealRadius={150}
-                    rim={0.25}
-                    className="absolute inset-0"
-                  />
-                  <a
-                    href="https://github.com/monithsurya/samm"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="absolute left-1/2 top-1/2 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-black shadow-lg transition-transform hover:scale-[1.04] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-                  >
-                    Get started <span aria-hidden="true">↗</span>
-                  </a>
-                </div>
-              )}
             </motion.div>
           </AnimatePresence>
         </div>
+
+        <AnimatePresence>
+          {shown === n - 1 && (
+            <motion.div
+              key="final-cta"
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.98 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="pointer-events-none absolute inset-0 z-10 grid place-items-center"
+            >
+              <div
+                className="pointer-events-auto relative h-[min(44svh,22rem)] min-h-48 w-[min(84vw,44rem)] overflow-hidden rounded-xl border border-white/25 bg-black shadow-[0_24px_100px_rgba(0,0,0,0.55)]"
+                style={{ backgroundImage: "url('/dither-veil-art.svg')", backgroundPosition: "center", backgroundSize: "cover" }}
+              >
+                <DitherVeil
+                  src="/dither-veil-art.svg"
+                  pattern="bayer"
+                  pixelSize={3}
+                  palette="duotone"
+                  inkColor="#050505"
+                  paperColor="#f4f4f5"
+                  brightness={0.14}
+                  revealRadius={150}
+                  rim={0.25}
+                  className="absolute inset-0"
+                />
+                <a
+                  href="https://github.com/monithsurya/samm"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="absolute left-1/2 top-1/2 z-10 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-white px-6 py-4 text-base font-semibold text-black shadow-lg transition-transform hover:scale-[1.04] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                >
+                  Get started <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <ol
           aria-label="Sections"
