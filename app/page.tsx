@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { Prism, Shader, Strands } from "shaders/react";
+import { Prism, Shader } from "shaders/react";
 import { ShaderBackground } from "@/components/shader-background";
 
 const HERO_HEADLINE_FIRST_LINE = "See the impact";
@@ -186,30 +186,6 @@ export default function Home() {
       </section>
 
       <section className="capabilities-section section-pad" id="capabilities">
-        <div className="capabilities-strands" aria-hidden="true">
-          <Shader className="capabilities-strands-canvas">
-            <Strands
-              speed={0.42}
-              amplitude={0.34}
-              frequency={0.62}
-              lineCount={1}
-              lineWidth={0.025}
-              softness={0.1}
-              spread={0.14}
-              stops={[
-                { color: "#5b62dc", position: 0 },
-                { color: "#bd4ecb", position: 0.5 },
-                { color: "#269f9b", position: 1 },
-              ]}
-              colorSpace="oklab"
-              colorScale={1}
-              colorVariance={0.7}
-              colorSpeed={0.3}
-              start={{ x: 0.94, y: 0.28 }}
-              end={{ x: 0.62, y: 0.38 }}
-            />
-          </Shader>
-        </div>
         <div className="capabilities-content">
           <div className="capabilities-top">
             <div>
