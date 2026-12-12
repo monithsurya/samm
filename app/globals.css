@@ -62,7 +62,7 @@ button { color: inherit; font: inherit; }
 
 .story-section { position: relative; isolation: isolate; overflow: hidden; background: #08090d; }
 .story-prism { position: absolute; z-index: -1; top: 0; left: 0; width: 100%; height: clamp(27rem, 42vw, 36rem); overflow: hidden; opacity: .82; pointer-events: none; background: radial-gradient(ellipse at 42% 32%, rgba(92,78,155,.12), transparent 48%); }
-.story-prism-canvas, .story-curlnoise-canvas { display: block; width: 100%; height: 100%; }
+.story-prism-canvas, .story-curlnoise-canvas, .story-particleflow-canvas { display: block; width: 100%; height: 100%; }
 .story-heading { display: grid; grid-template-columns: 1fr 1.2fr 1fr; align-items: end; gap: 2rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
 .story-heading .eyebrow { align-self: start; }
 .story-heading h2, .capabilities-top h2, .approach-copy h2, .example-heading h2, .faq-heading h2, .closing-content h2 { margin: 0; font-size: clamp(2.6rem, 5.6vw, 5.4rem); font-weight: 500; letter-spacing: -.075em; line-height: .98; text-wrap: balance; }

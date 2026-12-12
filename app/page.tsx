@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState, type CSSProperties } from "react";
 import { motion } from "motion/react";
-import { CurlNoise, Prism, Shader } from "shaders/react";
+import { CurlNoise, ParticleFlow, Prism, Shader } from "shaders/react";
 import Dither from "@/components/dither/Dither";
 import { ShaderBackground } from "@/components/shader-background";
 
@@ -211,7 +211,24 @@ export default function Home() {
           </article>
           <article className="story-card story-card-outcome">
             <span className="story-index">03 / THE OUTCOME</span>
-            <div className="story-graphic graphic-rings" aria-hidden="true"><i /><i /><i /><i /></div>
+            <div className="story-graphic outcome-particleflow" aria-hidden="true">
+              <Shader className="story-particleflow-canvas">
+                <ParticleFlow
+                  count={3200}
+                  force={0.75}
+                  swirl={18}
+                  momentum={0.58}
+                  ambient={0.2}
+                  speed={0.8}
+                  shape="comet"
+                  size={1.15}
+                  trails={0.32}
+                  colorA="#8fe5d5"
+                  colorB="#c2b1ff"
+                  colorSpace="oklab"
+                />
+              </Shader>
+            </div>
             <h3>Decisions gain context.</h3>
             <p>Review possible effects before you decide what to change.</p>
           </article>
