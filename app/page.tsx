@@ -1,16 +1,248 @@
+"use client";
+
 import Image from "next/image";
-import { GalleryCorridor } from "@/components/gallery-corridor";
+import { useState, type CSSProperties, type PointerEvent } from "react";
+
+const capabilities = [
+  {
+    number: "01",
+    title: "Impact analysis",
+    text: "See which systems and teams may be affected before a change is made.",
+    mark: "impact",
+    color: "#ff917c",
+  },
+  {
+    number: "02",
+    title: "Dependency mapping",
+    text: "Make connections across code, infrastructure, and organizational context easier to see.",
+    mark: "map",
+    color: "#a995ff",
+  },
+  {
+    number: "03",
+    title: "What-if scenarios",
+    text: "Explore a proposed change and compare possible outcomes before acting.",
+    mark: "scenario",
+    color: "#7fe0d0",
+  },
+];
+
+const questions = [
+  {
+    q: "What is Y?",
+    a: "Y is a concept for organizational change intelligence: a way to understand the relationships behind systems and decisions before making a change.",
+  },
+  {
+    q: "Can Y analyze my systems today?",
+    a: "Not yet. This site presents the product direction. It does not connect to repositories or inspect live systems.",
+  },
+  {
+    q: "How does Y plan to use organizational context?",
+    a: "A planned Mnema integration would bring relevant organizational knowledge and decisions into change assessment.",
+  },
+  {
+    q: "Where can I follow the project?",
+    a: "The project repository is the best place to follow development and see the current source code.",
+  },
+];
+
+const palettes = ["rose", "violet", "mint", "sunset", "blue"] as const;
 
 export default function Home() {
+  const [palette, setPalette] = useState(0);
+  const [openQuestion, setOpenQuestion] = useState<number | null>(0);
+
+  function moveShader(event: PointerEvent<HTMLElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--pointer-x", `${((event.clientX - rect.left) / rect.width) * 100}%`);
+    event.currentTarget.style.setProperty("--pointer-y", `${((event.clientY - rect.top) / rect.height) * 100}%`);
+  }
+
   return (
-    <main id="main" className="relative h-[100svh] min-h-[36rem] overflow-hidden bg-black text-fg">
-      <h1 className="sr-only">Y — Organizational Change Intelligence</h1>
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 pt-5 md:px-8 md:pt-7">
-        <a href="#main" aria-label="Y home" className="pointer-events-auto flex items-center gap-2 font-semibold tracking-tight">
-          <Image src="/y-logo.svg" alt="" aria-hidden width={36} height={28} className="shrink-0 object-contain" />
-        </a>
-      </header>
-      <GalleryCorridor className="h-full w-full bg-black text-fg" />
+    <main className="site-shell" data-palette={palettes[palette]}>
+      <section className="hero shader-surface" id="top" onPointerMove={moveShader}>
+        <div className="shader-wash" aria-hidden="true" />
+        <header className="nav-wrap">
+          <a href="#top" className="brand" aria-label="Y home">
+            <Image src="/y-logo.svg" alt="" aria-hidden width={34} height={30} />
+            <span>Y</span>
+          </a>
+          <nav className="desktop-nav" aria-label="Main navigation">
+            <a href="#capabilities">Capabilities</a>
+            <a href="#approach">Approach</a>
+            <a href="#faq">FAQ</a>
+          </nav>
+          <div className="nav-actions">
+            <button
+              type="button"
+              className="palette-switch"
+              aria-label="Change shader palette"
+              title="Change shader palette"
+              onClick={() => setPalette((palette + 1) % palettes.length)}
+            >
+              <span className="palette-dot" />
+              <span className="palette-label">Color</span>
+            </button>
+            <a className="nav-cta" href="#capabilities">Get started <span aria-hidden="true">↗</span></a>
+          </div>
+        </header>
+
+        <div className="hero-content">
+          <p className="eyebrow hero-eyebrow"><span className="eyebrow-dot" /> ORGANIZATIONAL CHANGE INTELLIGENCE</p>
+          <h1>See the impact<br />before the change.</h1>
+          <p className="hero-copy">Understand how decisions may affect your systems, teams, and the work around them.</p>
+          <div className="hero-actions">
+            <a className="button button-light" href="#approach">Explore Y <span aria-hidden="true">↘</span></a>
+            <a className="text-link hero-secondary" href="#capabilities">Discover capabilities <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+
+        <div className="hero-bottom" aria-hidden="true">
+          <span>CONTEXT, CONNECTED.</span>
+          <span className="hero-bottom-line" />
+          <span>01 — 03</span>
+        </div>
+        <a href="#story" className="scroll-cue"><span /> Scroll to explore</a>
+      </section>
+
+      <section className="story-section section-pad" id="story">
+        <div className="section-heading story-heading">
+          <p className="eyebrow">THE BIGGER PICTURE</p>
+          <h2>Change never<br className="desktop-break" /> happens in isolation.</h2>
+          <p className="section-intro">Important context is often scattered across tools and teams. Y is designed to bring the relationships into view.</p>
+        </div>
+        <div className="story-grid">
+          <article className="story-card story-card-problem">
+            <span className="story-index">01 / THE CHALLENGE</span>
+            <div className="story-graphic graphic-fragmented" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></div>
+            <h3>Context gets lost.</h3>
+            <p>Knowledge, decisions, and dependencies live in different places.</p>
+          </article>
+          <article className="story-card story-card-approach">
+            <span className="story-index">02 / THE APPROACH</span>
+            <div className="story-graphic graphic-connected" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><b /></div>
+            <h3>Relationships come together.</h3>
+            <p>Y is planned to connect organizational context with system relationships.</p>
+          </article>
+          <article className="story-card story-card-outcome">
+            <span className="story-index">03 / THE OUTCOME</span>
+            <div className="story-graphic graphic-rings" aria-hidden="true"><i /><i /><i /><i /></div>
+            <h3>Decisions gain context.</h3>
+            <p>Review possible effects before you decide what to change.</p>
+          </article>
+        </div>
+      </section>
+
+      <section className="capabilities-section section-pad" id="capabilities">
+        <div className="capabilities-top">
+          <div>
+            <p className="eyebrow">A CLEARER VIEW OF CHANGE</p>
+            <h2>From uncertainty<br />to understanding.</h2>
+          </div>
+          <p className="section-intro">Three capabilities shape the Y concept: map what is connected, explore what may change, and make a more informed decision.</p>
+        </div>
+        <div className="capability-grid">
+          {capabilities.map((feature) => (
+            <article className={`capability-card capability-${feature.mark}`} key={feature.number}>
+              <div className="capability-art" style={{ "--feature-color": feature.color } as CSSProperties & { "--feature-color": string }} aria-hidden="true">
+                {feature.mark === "impact" && <div className="impact-art"><span /><span /><span /><span /><span /><span /><b /></div>}
+                {feature.mark === "map" && <div className="map-art"><i /><i /><i /><i /><i /><i /><i /><i /><b /><b /><b /></div>}
+                {feature.mark === "scenario" && <div className="scenario-art"><div /><div /><span>BEFORE</span><span>AFTER</span></div>}
+                <span className="art-index">{feature.number}</span>
+              </div>
+              <div className="capability-copy">
+                <p className="eyebrow">CAPABILITY {feature.number}</p>
+                <h3>{feature.title}</h3>
+                <p>{feature.text}</p>
+              </div>
+              <span className="card-arrow" aria-hidden="true">↗</span>
+            </article>
+          ))}
+        </div>
+        <p className="concept-note"><span /> Y is a product concept in development. These capabilities are planned, not live features.</p>
+      </section>
+
+      <section className="approach-section section-pad" id="approach">
+        <div className="approach-visual" aria-hidden="true">
+          <div className="approach-glow" />
+          <div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" />
+          <div className="orbit-node node-one" /><div className="orbit-node node-two" /><div className="orbit-node node-three" />
+          <div className="approach-core">Y</div>
+          <div className="visual-caption">A CONNECTED VIEW OF CHANGE <span>↗</span></div>
+        </div>
+        <div className="approach-copy">
+          <p className="eyebrow">THE PLATFORM</p>
+          <h2>Make the next move with more context.</h2>
+          <p className="section-intro">Y is being designed to connect the information behind a change and make its possible effects easier to explore.</p>
+          <div className="principle-list">
+            <article><span>01</span><div><h3>Connect context</h3><p>Bring relevant organizational knowledge and decisions into the picture.</p></div></article>
+            <article><span>02</span><div><h3>Map dependencies</h3><p>See how services, systems, and teams relate to one another.</p></div></article>
+            <article><span>03</span><div><h3>Explore outcomes</h3><p>Compare a proposed change with the current state before acting.</p></div></article>
+          </div>
+        </div>
+      </section>
+
+      <section className="example-section section-pad">
+        <div className="example-heading">
+          <p className="eyebrow">A SIMPLE EXAMPLE</p>
+          <h2>What if the database changed?</h2>
+          <p className="section-intro">A small change can reach further than expected. Y could help teams explore the connections before they commit.</p>
+        </div>
+        <div className="example-flow" aria-label="Illustrative example of an architecture change">
+          <div className="architecture-card current-state">
+            <span className="eyebrow">CURRENT STATE</span>
+            <div className="system-node">Application</div><span className="connector">↓</span><div className="system-node">API</div><span className="connector">↓</span><div className="system-node database-node">PostgreSQL</div>
+          </div>
+          <div className="change-arrow" aria-hidden="true"><span>PROPOSED CHANGE</span><i>→</i></div>
+          <div className="architecture-card proposed-state">
+            <span className="eyebrow">PROPOSED STATE</span>
+            <div className="system-node">Application</div><span className="connector">↓</span><div className="system-node">API</div><span className="connector">↓</span><div className="system-node database-node database-next">MongoDB</div>
+          </div>
+          <div className="impact-summary"><span className="impact-indicator" /><div><strong>Review the wider impact</strong><p>Data, connected services, migration, and validation.</p></div></div>
+        </div>
+        <p className="example-disclaimer">Illustrative only. This is not a live analysis of any repository or system.</p>
+      </section>
+
+      <section className="faq-section section-pad" id="faq">
+        <div className="faq-heading">
+          <p className="eyebrow">FAQ</p>
+          <h2>Questions about Y.</h2>
+          <p className="section-intro">A few things to know about the product concept and what is planned.</p>
+        </div>
+        <div className="faq-list">
+          {questions.map((item, index) => (
+            <article className={`faq-item ${openQuestion === index ? "is-open" : ""}`} key={item.q}>
+              <button type="button" aria-expanded={openQuestion === index} onClick={() => setOpenQuestion(openQuestion === index ? null : index)}>
+                <span className="faq-number">{String(index + 1).padStart(2, "0")}</span><span>{item.q}</span><span className="faq-icon">{openQuestion === index ? "−" : "+"}</span>
+              </button>
+              {openQuestion === index && <p>{item.a}</p>}
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="closing-section shader-surface" id="get-started" onPointerMove={moveShader}>
+        <div className="shader-wash" aria-hidden="true" />
+        <div className="closing-content">
+          <p className="eyebrow"><span className="eyebrow-dot" /> THE BIGGER PICTURE, CONNECTED</p>
+          <h2>See what a change<br />could touch.</h2>
+          <p>Explore the Y concept and follow its development.</p>
+          <a className="button button-light" href="https://github.com/monithsurya/samm" target="_blank" rel="noreferrer">Get started <span aria-hidden="true">↗</span></a>
+        </div>
+        <span className="closing-coordinate" aria-hidden="true">Y / CHANGE INTELLIGENCE</span>
+      </section>
+
+      <footer className="site-footer">
+        <div className="footer-main">
+          <div className="footer-brand-col">
+            <a href="#top" className="brand" aria-label="Y home"><Image src="/y-logo.svg" alt="" aria-hidden width={34} height={30} /><span>Y</span></a>
+            <p>Understand the relationships behind your organization before changing the systems that keep it running.</p>
+          </div>
+          <div className="footer-links"><span className="eyebrow">EXPLORE</span><a href="#capabilities">Capabilities</a><a href="#approach">How it works</a><a href="#faq">FAQ</a></div>
+          <div className="footer-links"><span className="eyebrow">PROJECT</span><a href="https://github.com/monithsurya/samm" target="_blank" rel="noreferrer">GitHub ↗</a><span>Mnema integration · planned</span><span>Documentation · coming soon</span></div>
+        </div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} Y. Product concept in development.</span><a href="#top">Back to top ↑</a></div>
+      </footer>
     </main>
   );
 }

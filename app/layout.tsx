@@ -4,8 +4,8 @@ import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Y — Organizational Change Intelligence",
-  description: "See the consequences of change before they happen. Concept prototype.",
+  title: "Y — See the impact before the change",
+  description: "Understand the relationships behind your organization before changing the systems that keep it running.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
