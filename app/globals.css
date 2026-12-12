@@ -65,7 +65,7 @@ button { color: inherit; font: inherit; }
 .story-prism-canvas, .story-strands-canvas, .story-particleflow-canvas { display: block; width: 100%; height: 100%; }
 .story-heading { display: grid; grid-template-columns: .8fr 1.25fr 1fr; align-items: center; gap: 2rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
 .story-heading h2 { grid-column: 2; }
-.story-heading h2, .capabilities-top h2, .approach-copy h2, .example-heading h2, .faq-heading h2, .closing-content h2 { margin: 0; font-size: clamp(2.6rem, 5.6vw, 5.4rem); font-weight: 500; letter-spacing: -.075em; line-height: .98; text-wrap: balance; }
+.story-heading h2, .capabilities-top h2, .approach-copy h2, .faq-heading h2, .closing-content h2 { margin: 0; font-size: clamp(2.6rem, 5.6vw, 5.4rem); font-weight: 500; letter-spacing: -.075em; line-height: .98; text-wrap: balance; }
 .story-heading .section-intro { grid-column: 3; max-width: 28rem; margin: 0 0 .2rem; color: #aaaab0; font-size: 1rem; }
 .story-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .story-card { min-width: 0; padding: 1.15rem 0 0; border-top: 1px solid rgba(255,255,255,.24); }
@@ -102,25 +102,6 @@ button { color: inherit; font: inherit; }
 .principle-list article > span { display: block; margin-bottom: .7rem; color: #fff; font: 500 .65rem var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .1em; }
 .principle-list h3 { margin: 0; font-size: 1rem; font-weight: 500; }
 .principle-list p { margin: .4rem 0 0; color: #fff; font-size: .82rem; line-height: 1.55; }
-
-.example-section { background: #f1f0ed; color: #17181c; }
-.example-heading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-bottom: 3rem; }
-.example-heading h2 { margin-top: 1.2rem; font-size: clamp(2.6rem, 5vw, 4.6rem); }
-.example-heading .eyebrow { color: #66666b; }
-.example-heading .section-intro { max-width: 28rem; margin-bottom: .25rem; color: #66666b; }
-.example-flow { display: grid; grid-template-columns: minmax(0,1fr) 7rem minmax(0,1fr); align-items: center; gap: 1rem; }
-.architecture-card { display: flex; min-height: 300px; flex-direction: column; align-items: center; justify-content: center; border: 1px solid rgba(0,0,0,.1); border-radius: 10px; background: #faf9f6; }
-.architecture-card .eyebrow { align-self: flex-start; margin: 1.1rem 1.1rem .7rem; color: #6e6f74; font-size: .57rem; }
-.system-node { display: grid; width: min(75%, 260px); min-height: 42px; place-items: center; border: 1px solid #d9d9d5; border-radius: 5px; background: white; color: #34353b; font-size: .83rem; }
-.database-node { border-color: rgba(125,112,206,.36); background: #f4f1ff; color: #51468c; }
-.database-next { border-color: rgba(71,152,140,.35); background: #eff9f6; color: #39786d; }
-.connector { height: 1.6rem; color: #a1a1a1; font: .9rem var(--font-geist-mono), ui-monospace, monospace; }
-.change-arrow { display: flex; flex-direction: column; align-items: center; gap: .4rem; color: #74757a; font: .54rem var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .08em; text-align: center; }
-.change-arrow i { font-size: 1.5rem; font-style: normal; }
-.impact-summary { grid-column: 1 / -1; display: flex; align-items: center; gap: 1rem; margin-top: .2rem; border: 1px solid rgba(0,0,0,.1); border-radius: 8px; padding: 1.2rem 1.4rem; background: #faf9f6; }
-.impact-indicator { flex: 0 0 auto; width: .65rem; height: .65rem; border-radius: 50%; background: #cb8d63; box-shadow: 0 0 0 5px rgba(203,141,99,.12); }
-.impact-summary strong { font-size: .9rem; font-weight: 550; }.impact-summary p { margin: .25rem 0 0; color: #696a70; font-size: .78rem; }
-.example-disclaimer { margin: 1rem 0 0; color: #74757a; font-size: .7rem; }
 
 .faq-section { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(3rem, 10vw, 10rem); background: #0b0c11; }
 .faq-heading h2 { margin-top: 1.4rem; font-size: clamp(2.8rem, 5vw, 4.8rem); }
@@ -183,9 +164,9 @@ button { color: inherit; font: inherit; }
   .story-heading .section-intro { margin-top: 1.1rem; }
   .story-grid { grid-template-columns: 1fr; gap: .7rem; }
   .story-card { padding-top: 1rem; }
-  .capabilities-top, .example-heading { display: block; }
-  .capabilities-top h2, .example-heading h2 { margin-top: 1.15rem; font-size: clamp(2.7rem, 11vw, 4rem); }
-  .capabilities-top .section-intro, .example-heading .section-intro { margin-top: 1rem; }
+  .capabilities-top { display: block; }
+  .capabilities-top h2 { margin-top: 1.15rem; font-size: clamp(2.7rem, 11vw, 4rem); }
+  .capabilities-top .section-intro { margin-top: 1rem; }
   .capability-grid { grid-template-columns: 1fr; gap: 1.4rem; }
   .capabilities-top { margin-bottom: 1.6rem; }
   .approach-section { padding-block: 5.5rem; }
@@ -193,10 +174,6 @@ button { color: inherit; font: inherit; }
   .approach-top h2 { margin-top: 1.15rem; font-size: clamp(2.7rem, 11vw, 4rem); }
   .approach-top .section-intro { margin-top: 1rem; }
   .principle-list { grid-template-columns: 1fr; gap: 1.4rem; }
-  .example-flow { grid-template-columns: 1fr; gap: .7rem; }
-  .architecture-card { min-height: 270px; }
-  .change-arrow { flex-direction: row; justify-content: center; gap: .7rem; padding: .3rem 0; }
-  .change-arrow i { transform: rotate(90deg); }
   .faq-section { grid-template-columns: 1fr; gap: 2.5rem; }
   .faq-heading h2 { font-size: clamp(2.8rem, 11vw, 4rem); }
   .faq-item button { grid-template-columns: 2rem 1fr 1.5rem; font-size: .9rem; }

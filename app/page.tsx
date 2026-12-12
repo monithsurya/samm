@@ -230,27 +230,6 @@ export default function Home() {
         </section>
       </div>
 
-      <section className="example-section section-pad">
-        <div className="example-heading">
-          <p className="eyebrow">A SIMPLE EXAMPLE</p>
-          <h2>What if the database changed?</h2>
-          <p className="section-intro">A small change can reach further than expected. Y could help teams explore the connections before they commit.</p>
-        </div>
-        <div className="example-flow" aria-label="Illustrative example of an architecture change">
-          <div className="architecture-card current-state">
-            <span className="eyebrow">CURRENT STATE</span>
-            <div className="system-node">Application</div><span className="connector">↓</span><div className="system-node">API</div><span className="connector">↓</span><div className="system-node database-node">PostgreSQL</div>
-          </div>
-          <div className="change-arrow" aria-hidden="true"><span>PROPOSED CHANGE</span><i>→</i></div>
-          <div className="architecture-card proposed-state">
-            <span className="eyebrow">PROPOSED STATE</span>
-            <div className="system-node">Application</div><span className="connector">↓</span><div className="system-node">API</div><span className="connector">↓</span><div className="system-node database-node database-next">MongoDB</div>
-          </div>
-          <div className="impact-summary"><span className="impact-indicator" /><div><strong>Review the wider impact</strong><p>Data, connected services, migration, and validation.</p></div></div>
-        </div>
-        <p className="example-disclaimer">Illustrative only. This is not a live analysis of any repository or system.</p>
-      </section>
-
       <section className="faq-section section-pad" id="faq">
         <div className="faq-heading">
           <p className="eyebrow">FAQ</p>
