@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import DitherVeil from "@/components/animations/dither-veil";
 import {
   BufferGeometry,
   Color,
@@ -1005,6 +1006,29 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
                 <span className="size-2 shrink-0 rounded-[2px]" style={{ background: item.color }} />
                 {item.meta}
               </p>
+              {shown === n - 1 && (
+                <div className="pointer-events-auto relative mt-5 h-28 w-full max-w-sm overflow-hidden rounded-md border border-white/20 @lg:mt-0 @lg:absolute @lg:right-0 @lg:bottom-0 @lg:h-36 @lg:w-72">
+                  <DitherVeil
+                    src="/dither-veil-art.svg"
+                    pattern="bayer"
+                    pixelSize={3}
+                    palette="duotone"
+                    inkColor="#050505"
+                    paperColor="#f4f4f5"
+                    revealRadius={150}
+                    rim={0.25}
+                    className="absolute inset-0"
+                  />
+                  <a
+                    href="https://github.com/monithsurya/samm"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="absolute left-1/2 top-1/2 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-black shadow-lg transition-transform hover:scale-[1.04] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                  >
+                    Get started <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              )}
             </motion.div>
           </AnimatePresence>
         </div>
