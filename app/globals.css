@@ -68,31 +68,15 @@ button { color: inherit; font: inherit; }
 .story-heading h2, .capabilities-top h2, .approach-copy h2, .example-heading h2, .faq-heading h2, .closing-content h2 { margin: 0; font-size: clamp(2.6rem, 5.6vw, 5.4rem); font-weight: 500; letter-spacing: -.075em; line-height: .98; text-wrap: balance; }
 .story-heading .section-intro { margin: 0 0 .2rem; font-size: 1rem; }
 .story-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.story-card { position: relative; min-height: 370px; overflow: hidden; border: 1px solid rgba(255,255,255,.14); border-radius: 24px; padding: 1.4rem; background: linear-gradient(145deg, rgba(37,38,48,.7), rgba(13,14,20,.78) 72%); -webkit-backdrop-filter: blur(18px) saturate(145%); backdrop-filter: blur(18px) saturate(145%); box-shadow: 0 18px 55px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.12), inset 0 -1px 0 rgba(255,255,255,.035); animation: story-card-float 8s ease-in-out infinite; transition: border-color .35s ease, box-shadow .35s ease, background .35s ease; will-change: transform; }
+.story-card { position: relative; display: flex; min-height: 235px; flex-direction: column; overflow: hidden; border: 1px solid rgba(255,255,255,.14); border-radius: 24px; padding: 1.5rem; background: linear-gradient(145deg, rgba(37,38,48,.7), rgba(13,14,20,.78) 72%); -webkit-backdrop-filter: blur(18px) saturate(145%); backdrop-filter: blur(18px) saturate(145%); box-shadow: 0 18px 55px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.12), inset 0 -1px 0 rgba(255,255,255,.035); animation: story-card-float 8s ease-in-out infinite; transition: border-color .35s ease, box-shadow .35s ease, background .35s ease; will-change: transform; }
 .story-card:nth-child(2) { animation-delay: -2.6s; }
 .story-card:nth-child(3) { animation-delay: -5.2s; }
 .story-card::before { position: absolute; inset: 0; z-index: 1; border-radius: inherit; content: ""; pointer-events: none; background: linear-gradient(140deg, rgba(255,255,255,.1), transparent 32%, transparent 76%, rgba(255,255,255,.025)); }
 .story-card:hover { animation-play-state: paused; transform: translateY(-7px); border-color: rgba(255,255,255,.25); box-shadow: 0 28px 70px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.17), inset 0 -1px 0 rgba(255,255,255,.05); }
 @keyframes story-card-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-.story-index { position: absolute; top: 1.4rem; left: 1.4rem; z-index: 3; color: #fff; font: 500 .66rem/1 var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .13em; text-shadow: 0 1px 12px rgba(0,0,0,.9); }
-.story-card h3 { position: absolute; bottom: 4.2rem; left: 1.4rem; z-index: 3; margin: 0; font-size: clamp(1.35rem, 2vw, 1.8rem); font-weight: 500; letter-spacing: -.045em; }
-.story-card p { position: absolute; bottom: 1.4rem; left: 1.4rem; z-index: 3; max-width: 24rem; margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.55; }
-.story-graphic { position: absolute; inset: 0 0 8rem; z-index: 0; overflow: hidden; opacity: .9; }
-.graphic-fragmented { display: flex; align-items: center; justify-content: center; gap: 1rem; transform: rotate(-18deg); }
-.graphic-fragmented i { display: block; width: 12%; height: 62%; border: 1px solid rgba(242,139,122,.45); background: repeating-linear-gradient(0deg, transparent 0 12px, rgba(255,137,116,.48) 13px 14px); box-shadow: 0 0 40px rgba(255,129,103,.08); }
-.graphic-fragmented i:nth-child(even) { height: 40%; transform: translateY(22px); }
-.story-card-approach { background: radial-gradient(ellipse at 50% 40%, rgba(159,134,245,.2), transparent 56%), linear-gradient(145deg, rgba(37,35,48,.74), rgba(13,14,20,.8) 72%); }
-.graphic-connected { display: grid; grid-template-columns: repeat(4,1fr); grid-template-rows: repeat(3,1fr); place-items: center; padding: 2rem; }
-.graphic-connected::before, .graphic-connected::after { position: absolute; content: ""; left: 19%; right: 19%; top: 50%; height: 1px; background: linear-gradient(90deg, transparent, rgba(173,153,255,.85), transparent); transform: rotate(27deg); }
-.graphic-connected::after { transform: rotate(-27deg); }
-.graphic-connected i { z-index: 1; width: .65rem; height: .65rem; border: 1px solid #c1b3ff; border-radius: 50%; background: #171322; box-shadow: 0 0 20px rgba(180,155,255,.5); }
-.graphic-connected i:nth-child(2), .graphic-connected i:nth-child(5) { transform: translateY(18px); }
-.graphic-connected b { position: absolute; z-index: 1; width: 3rem; height: 3rem; border: 1px solid rgba(191,174,255,.8); border-radius: 50%; background: radial-gradient(circle, rgba(179,156,255,.25), rgba(22,19,34,.9) 66%); box-shadow: 0 0 65px rgba(164,133,255,.24); }
-.graphic-rings { display: grid; place-items: center; }
-.graphic-rings i { position: absolute; width: 8rem; aspect-ratio: 1; border: 1px solid rgba(125,219,204,.38); border-radius: 50%; box-shadow: 0 0 45px rgba(125,219,204,.07), inset 0 0 35px rgba(125,219,204,.07); }
-.graphic-rings i:nth-child(2) { width: 12rem; }
-.graphic-rings i:nth-child(3) { width: 16rem; }
-.graphic-rings i:nth-child(4) { width: 20rem; }
+.story-index { position: relative; z-index: 2; color: #fff; font: 500 .66rem/1 var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .13em; }
+.story-card h3 { position: relative; z-index: 2; margin: auto 0 .6rem; font-size: clamp(1.35rem, 2vw, 1.8rem); font-weight: 500; letter-spacing: -.045em; }
+.story-card p { position: relative; z-index: 2; max-width: 24rem; margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.55; }
 
 .capabilities-section { padding-block: clamp(3.25rem, 6vw, 5rem); background: #f7f7f5; color: #17181c; }
 .capabilities-section .eyebrow { color: #66666b; }
@@ -207,8 +191,7 @@ button { color: inherit; font: inherit; }
   .story-heading h2 { margin-top: 1.2rem; font-size: clamp(2.8rem, 12vw, 4.1rem); }
   .story-heading .section-intro { margin-top: 1.1rem; }
   .story-grid { grid-template-columns: 1fr; gap: .7rem; }
-  .story-card { min-height: 340px; }
-  .story-graphic { inset: 0 0 7rem; }
+  .story-card { min-height: 220px; }
   .capabilities-top, .example-heading { display: block; }
   .capabilities-top h2, .example-heading h2 { margin-top: 1.15rem; font-size: clamp(2.7rem, 11vw, 4rem); }
   .capabilities-top .section-intro, .example-heading .section-intro { margin-top: 1rem; }

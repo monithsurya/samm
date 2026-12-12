@@ -3,8 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { ParticleFlow, Prism, Shader, Strands } from "shaders/react";
-import Dither from "@/components/dither/Dither";
+import { Prism, Shader } from "shaders/react";
 import { ShaderBackground } from "@/components/shader-background";
 
 const HERO_HEADLINE_FIRST_LINE = "See the impact";
@@ -171,76 +170,16 @@ export default function Home() {
         <div className="story-grid">
           <article className="story-card story-card-problem">
             <span className="story-index">01 / THE CHALLENGE</span>
-            <div className="story-graphic outcome-particleflow" aria-hidden="true">
-              <Shader className="story-particleflow-canvas">
-                <ParticleFlow
-                  count={3200}
-                  force={0.75}
-                  swirl={18}
-                  momentum={0.58}
-                  ambient={0.2}
-                  speed={0.8}
-                  shape="comet"
-                  size={1.15}
-                  trails={0.32}
-                  colorA="#8fe5d5"
-                  colorB="#c2b1ff"
-                  colorSpace="oklab"
-                />
-              </Shader>
-            </div>
             <h3>Context gets lost.</h3>
             <p>Knowledge, decisions, and dependencies live in different places.</p>
           </article>
           <article className="story-card story-card-approach">
             <span className="story-index">02 / THE APPROACH</span>
-            <div className="story-graphic approach-strands" aria-hidden="true">
-              <Shader className="story-strands-canvas">
-                <Strands
-                  speed={0.42}
-                  amplitude={1.4}
-                  frequency={1.1}
-                  lineCount={10}
-                  lineWidth={0.075}
-                  softness={0.14}
-                  spread={0.58}
-                  stops={[
-                    { color: "#7fe0d0", position: 0 },
-                    { color: "#a995ff", position: 0.5 },
-                    { color: "#7fe0d0", position: 1 },
-                  ]}
-                  colorSpace="oklab"
-                  colorScale={1}
-                  colorVariance={0.55}
-                  colorSpeed={0.34}
-                  pinEdges
-                  start={{ x: 0.04, y: 0.62 }}
-                  end={{ x: 0.96, y: 0.38 }}
-                />
-              </Shader>
-            </div>
             <h3>Relationships come together.</h3>
             <p>Y is planned to connect organizational context with system relationships.</p>
           </article>
           <article className="story-card story-card-outcome">
             <span className="story-index">03 / THE OUTCOME</span>
-            <div className="story-graphic challenge-dither-stage" aria-hidden="true">
-              <Dither
-                className="challenge-dither"
-                waveColor="#b21f7f"
-                backgroundColor="transparent"
-                ditherMode="bayer"
-                waveSpeed={0.045}
-                waveFrequency={3}
-                waveAmplitude={0.3}
-                colorNum={4}
-                pixelSize={2}
-                enableMouseInteraction
-                mouseRadius={0.3}
-                trail={0.45}
-                clickRipple={false}
-              />
-            </div>
             <h3>Decisions gain context.</h3>
             <p>Review possible effects before you decide what to change.</p>
           </article>
