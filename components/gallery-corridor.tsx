@@ -1022,11 +1022,12 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
               className="pointer-events-none absolute inset-0 z-10"
             >
               <div
-                className="pointer-events-none absolute left-1/2 top-[64%] h-[min(54svh,26rem)] w-[min(42vw,22rem)] -translate-x-1/2 -translate-y-1/2"
+                className="pointer-events-none absolute left-1/2 top-[45%] h-[min(52svh,30rem)] w-[min(40vw,42rem)] -translate-x-1/2 -translate-y-1/2"
               >
                 <DitherVeil
                   pattern="bayer"
                   transparent
+                  fit="contain"
                   pixelSize={3}
                   palette="duotone"
                   inkColor="#050505"
@@ -1034,7 +1035,7 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
                   brightness={0.14}
                   revealRadius={150}
                   rim={0.25}
-                  className="pointer-events-auto absolute inset-0"
+                  className="pointer-events-auto absolute inset-0 mix-blend-screen"
                 />
                 {shown === n - 1 && (
                   <a
