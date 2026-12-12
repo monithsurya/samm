@@ -18,7 +18,12 @@ export function StippleGradient({ className = "" }: Props) {
     let height = 0;
     let frame = 0;
     let previous = 0;
-    const cell = 3;
+    let pointerX = 0.5;
+    let pointerY = 0.5;
+    let targetX = 0.5;
+    let targetY = 0.5;
+    const cell = 3.2;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const randomAt = (x: number, y: number) => {
       const value = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
       return value - Math.floor(value);
@@ -32,35 +37,55 @@ export function StippleGradient({ className = "" }: Props) {
       canvas.height = height;
     };
 
+    const trackPointer = (event: PointerEvent) => {
+      const bounds = canvas.getBoundingClientRect();
+      const inside = event.clientX >= bounds.left && event.clientX <= bounds.right
+        && event.clientY >= bounds.top && event.clientY <= bounds.bottom;
+      targetX = inside ? (event.clientX - bounds.left) / bounds.width : 0.5;
+      targetY = inside ? (event.clientY - bounds.top) / bounds.height : 0.5;
+    };
+
     const render = (now: number) => {
-      frame = requestAnimationFrame(render);
-      if (now - previous < 40) return;
+      if (!reducedMotion) frame = requestAnimationFrame(render);
+      if (now - previous < 32) return;
       previous = now;
 
-      const time = now * 0.00022;
-      context.fillStyle = "#070708";
+      const time = now * 0.00062;
+      pointerX += (targetX - pointerX) * 0.035;
+      pointerY += (targetY - pointerY) * 0.035;
+      context.fillStyle = "#09070b";
       context.fillRect(0, 0, width, height);
 
       for (let y = 0; y < height; y += cell) {
         const v = y / height;
         for (let x = 0; x < width; x += cell) {
           const u = x / width;
-          const fold = Math.sin(u * 8 + time) * Math.cos(v * 7 - time * 0.8)
-            + Math.sin((u + v) * 9 - time * 0.7) * 0.45
-            + Math.cos((u - v) * 6 + time * 0.5) * 0.35;
-          const glow = clamp((0.75 - v * 0.35 + fold * 0.24) * (0.82 + 0.18 * Math.sin(u * 5 + time)));
-          const ember = clamp((Math.sin(u * 7 - v * 5 + fold + time) + 0.4) * 0.65);
+          const dx = u - pointerX;
+          const dy = v - pointerY;
+          const pointerPull = Math.exp(-(dx * dx + dy * dy) * 8) * 0.11;
+          const warpedU = u + Math.sin(v * 5.1 + time * 0.8) * 0.075 + dx * pointerPull;
+          const warpedV = v + Math.sin(u * 4.3 - time) * 0.09 + dy * pointerPull;
+          const waveA = Math.sin(warpedU * 7.2 + Math.sin(warpedV * 4.4 - time) * 1.6 + time * 0.72);
+          const waveB = Math.cos((warpedU * 0.8 + warpedV * 1.2) * 8.5 - time * 0.9);
+          const waveC = Math.sin(warpedV * 6.3 - Math.cos(warpedU * 3.5 + time * 0.45) * 1.5);
+          const fold = waveA * 0.48 + waveB * 0.28 + waveC * 0.24;
+          const glow = clamp(0.48 + fold * 0.34 + (0.56 - v) * 0.34);
+          const warm = Math.sin(warpedU * 5.6 - warpedV * 3.8 + fold + time * 0.38);
+          const darkPocket = Math.exp(-(((u - 0.48 - Math.sin(time * 0.3) * 0.13) ** 2) / 0.075
+            + ((v - 0.72 - Math.cos(time * 0.22) * 0.06) ** 2) / 0.12));
           const noise = randomAt(x, y);
-          if (noise > 0.88 + glow * 0.12) continue;
+          if (noise > 0.68 + glow * 0.23 || darkPocket > 0.87 && noise > 0.18) continue;
 
-          let r = 255;
-          let g = 46 + glow * 146;
-          let b = 35 + glow * 110;
-          if (ember > 0.62) { g = 178 + glow * 65; b = 59 + glow * 150; }
-          if (v > 0.48 && Math.sin(u * 5 + fold) > 0.35) { g = 23 + glow * 64; b = 28 + glow * 70; }
-          const size = cell * (0.58 + randomAt(x + 3, y + 7) * 0.28);
-          context.fillStyle = `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${0.42 + glow * 0.58})`;
-          context.fillRect(x + (cell - size) * 0.5, y + (cell - size) * 0.5, size, size);
+          let r = 180 + glow * 65;
+          let g = 30 + glow * 74;
+          let b = 52 + glow * 90;
+          if (warm > 0.28) { r = 255; g = 78 + glow * 135; b = 91 + glow * 130; }
+          if (glow > 0.82 && warm < -0.15) { r = 255; g = 212; b = 174; }
+          const size = cell * (0.48 + randomAt(x + 3, y + 7) * 0.42);
+          const jitterX = (randomAt(x + 9, y + 4) - 0.5) * 0.8;
+          const jitterY = (randomAt(x + 5, y + 11) - 0.5) * 0.8;
+          context.fillStyle = `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${0.56 + glow * 0.44})`;
+          context.fillRect(x + (cell - size) * 0.5 + jitterX, y + (cell - size) * 0.5 + jitterY, size, size);
         }
       }
     };
@@ -68,10 +93,12 @@ export function StippleGradient({ className = "" }: Props) {
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
+    window.addEventListener("pointermove", trackPointer, { passive: true });
     frame = requestAnimationFrame(render);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      window.removeEventListener("pointermove", trackPointer);
     };
   }, []);
 
