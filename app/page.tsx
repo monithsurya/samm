@@ -57,7 +57,6 @@ export default function Home() {
         <header className="nav-wrap">
           <a href="#top" className="brand" aria-label="Y home">
             <Image src="/y-logo.svg" alt="" aria-hidden width={34} height={30} />
-            <span>Y</span>
           </a>
           <nav className="desktop-nav" aria-label="Main navigation">
             <a href="#capabilities">Capabilities</a>
@@ -70,7 +69,6 @@ export default function Home() {
         </header>
 
         <div className="hero-content">
-          <p className="eyebrow hero-eyebrow"><span className="eyebrow-dot" /> ORGANIZATIONAL CHANGE INTELLIGENCE</p>
           <h1>See the impact<br />before the change.</h1>
           <p className="hero-copy">Understand how decisions may affect your systems, teams, and the work around them.</p>
           <div className="hero-actions">
@@ -79,11 +77,6 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="hero-bottom" aria-hidden="true">
-          <span>CONTEXT, CONNECTED.</span>
-          <span className="hero-bottom-line" />
-          <span>01 — 03</span>
-        </div>
         <a href="#story" className="scroll-cue"><span /> Scroll to explore</a>
       </section>
 
