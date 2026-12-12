@@ -73,7 +73,10 @@ button { color: inherit; font: inherit; }
 .story-card h3 { margin: 1rem 0 .55rem; font-size: clamp(1.35rem, 2vw, 1.8rem); font-weight: 500; letter-spacing: -.045em; }
 .story-card p { max-width: 25rem; margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.55; }
 
-.capabilities-section { padding-block: clamp(3.25rem, 6vw, 5rem); background: #f7f7f5; color: #17181c; }
+.capabilities-section { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(3.25rem, 6vw, 5rem); background: #f7f7f5; color: #17181c; }
+.capabilities-strands { position: absolute; z-index: 0; inset: 0; overflow: hidden; opacity: .3; pointer-events: none; }
+.capabilities-strands-canvas { display: block; width: 100%; height: 100%; }
+.capabilities-content { position: relative; z-index: 1; }
 .capabilities-section .eyebrow { color: #66666b; }
 .capabilities-top { display: flex; align-items: end; justify-content: space-between; gap: 3rem; margin-bottom: 2rem; }
 .capabilities-top h2 { margin-top: .8rem; font-size: clamp(2.3rem, 4vw, 3.6rem); }

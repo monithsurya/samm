@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { Prism, Shader } from "shaders/react";
+import { Prism, Shader, Strands } from "shaders/react";
 import { ShaderBackground } from "@/components/shader-background";
 
 const HERO_HEADLINE_FIRST_LINE = "See the impact";
@@ -186,23 +186,49 @@ export default function Home() {
       </section>
 
       <section className="capabilities-section section-pad" id="capabilities">
-        <div className="capabilities-top">
-          <div>
-            <p className="eyebrow">CAPABILITIES</p>
-            <h2>Change, with context.</h2>
+        <div className="capabilities-strands" aria-hidden="true">
+          <Shader className="capabilities-strands-canvas">
+            <Strands
+              speed={0.5}
+              amplitude={0.55}
+              frequency={0.42}
+              lineCount={7}
+              lineWidth={0.035}
+              softness={0.18}
+              spread={0.52}
+              stops={[
+                { color: "#7488f5", position: 0 },
+                { color: "#c28bdd", position: 0.5 },
+                { color: "#6fc9ba", position: 1 },
+              ]}
+              colorSpace="oklab"
+              colorScale={1}
+              colorVariance={0.4}
+              colorSpeed={0.25}
+              start={{ x: 1, y: 0.5 }}
+              end={{ x: 0, y: 0.5 }}
+            />
+          </Shader>
+        </div>
+        <div className="capabilities-content">
+          <div className="capabilities-top">
+            <div>
+              <p className="eyebrow">CAPABILITIES</p>
+              <h2>Change, with context.</h2>
+            </div>
+            <p className="section-intro">See what connects, what may change, and where the impact could land.</p>
           </div>
-          <p className="section-intro">See what connects, what may change, and where the impact could land.</p>
+          <div className="capability-grid">
+            {capabilities.map((feature) => (
+              <article className="capability-card" key={feature.number}>
+                <p className="eyebrow capability-number">{feature.number} <span>/</span> CAPABILITY</p>
+                <h3>{feature.title}</h3>
+                <p>{feature.text}</p>
+              </article>
+            ))}
+          </div>
+          <p className="concept-note"><span /> Y is a product concept in development. These capabilities are planned, not live features.</p>
         </div>
-        <div className="capability-grid">
-          {capabilities.map((feature) => (
-            <article className="capability-card" key={feature.number}>
-              <p className="eyebrow capability-number">{feature.number} <span>/</span> CAPABILITY</p>
-              <h3>{feature.title}</h3>
-              <p>{feature.text}</p>
-            </article>
-          ))}
-        </div>
-        <p className="concept-note"><span /> Y is a product concept in development. These capabilities are planned, not live features.</p>
       </section>
 
       <section className="approach-section section-pad" id="approach">
