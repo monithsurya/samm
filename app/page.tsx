@@ -189,22 +189,23 @@ export default function Home() {
         <div className="capabilities-strands" aria-hidden="true">
           <Shader className="capabilities-strands-canvas">
             <Strands
-              speed={0.5}
-              amplitude={0.55}
-              frequency={0.42}
-              lineCount={7}
-              lineWidth={0.035}
-              softness={0.18}
-              spread={0.52}
+              speed={0.62}
+              amplitude={1.35}
+              frequency={0.9}
+              lineCount={6}
+              lineWidth={0.055}
+              softness={0.12}
+              spread={0.44}
               stops={[
-                { color: "#7488f5", position: 0 },
-                { color: "#c28bdd", position: 0.5 },
-                { color: "#6fc9ba", position: 1 },
+                { color: "#5b62dc", position: 0 },
+                { color: "#bd4ecb", position: 0.38 },
+                { color: "#e76d93", position: 0.68 },
+                { color: "#269f9b", position: 1 },
               ]}
               colorSpace="oklab"
               colorScale={1}
-              colorVariance={0.4}
-              colorSpeed={0.25}
+              colorVariance={0.82}
+              colorSpeed={0.4}
               start={{ x: 1, y: 0.5 }}
               end={{ x: 0, y: 0.5 }}
             />
