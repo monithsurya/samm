@@ -272,7 +272,7 @@ export default function Home() {
       <footer className="site-footer">
         <div className="footer-main">
           <div className="footer-brand-col">
-            <a href="#top" className="brand" aria-label="Y home"><Image src="/y-logo.svg" alt="" aria-hidden width={34} height={30} /><span>Y</span></a>
+            <a href="#top" className="brand" aria-label="Y home"><Image src="/y-logo.svg" alt="" aria-hidden width={34} height={30} /></a>
             <p>Understand the relationships behind your organization before changing the systems that keep it running.</p>
           </div>
           <div className="footer-links"><span className="eyebrow">EXPLORE</span><a href="#capabilities">Capabilities</a><a href="#approach">How it works</a><a href="#faq">FAQ</a></div>
