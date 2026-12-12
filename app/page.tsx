@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useState, type CSSProperties } from "react";
 import { motion } from "motion/react";
 import { Prism, Shader } from "shaders/react";
+import Dither from "@/components/dither/Dither";
 import { ShaderBackground } from "@/components/shader-background";
 
 const HERO_HEADLINE_FIRST_LINE = "See the impact";
@@ -170,7 +171,23 @@ export default function Home() {
         <div className="story-grid">
           <article className="story-card story-card-problem">
             <span className="story-index">01 / THE CHALLENGE</span>
-            <div className="story-graphic graphic-fragmented" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></div>
+            <div className="story-graphic challenge-dither-stage" aria-hidden="true">
+              <Dither
+                className="challenge-dither"
+                waveColor="#b21f7f"
+                backgroundColor="transparent"
+                ditherMode="bayer"
+                waveSpeed={0.045}
+                waveFrequency={3}
+                waveAmplitude={0.3}
+                colorNum={4}
+                pixelSize={2}
+                enableMouseInteraction
+                mouseRadius={0.3}
+                trail={0.45}
+                clickRipple={false}
+              />
+            </div>
             <h3>Context gets lost.</h3>
             <p>Knowledge, decisions, and dependencies live in different places.</p>
           </article>
