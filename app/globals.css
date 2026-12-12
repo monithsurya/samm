@@ -76,19 +76,19 @@ button { color: inherit; font: inherit; }
 .capabilities-platform { position: relative; isolation: isolate; overflow: hidden; background: #0b0c11; }
 .capabilities-platform-background { position: absolute; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
 .capabilities-section { position: relative; z-index: 1; isolation: isolate; overflow: hidden; padding-block: clamp(3.25rem, 6vw, 5rem); background: transparent; color: #f5f5f3; }
-.capabilities-section::before { position: absolute; z-index: 1; inset: 0; content: ""; pointer-events: none; background: linear-gradient(90deg, rgba(11,12,17,.28), rgba(11,12,17,.12) 52%, transparent); }
 .capabilities-content { position: relative; z-index: 2; }
-.capabilities-section .eyebrow { color: #aaaab0; }
+.capabilities-section .eyebrow, .approach-top .eyebrow { color: #fff; text-shadow: 0 1px 7px rgba(0,0,0,.85); }
+.capabilities-content, .approach-copy { text-shadow: 0 1px 8px rgba(0,0,0,.72); }
 .capabilities-top { display: flex; align-items: end; justify-content: space-between; gap: 3rem; margin-bottom: 2rem; }
 .capabilities-top h2 { margin-top: .8rem; font-size: clamp(2.3rem, 4vw, 3.6rem); }
-.capabilities-top .section-intro { max-width: 27rem; margin: 0 0 .35rem; color: #c2c3c9; }
+.capabilities-top .section-intro { max-width: 27rem; margin: 0 0 .35rem; color: #fff; }
 .capability-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 3rem); }
 .capability-card { padding: 1.15rem 0 0; border-top: 1px solid rgba(255,255,255,.24); }
 .capability-number { margin: 0; font: .65rem var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .1em; }
-.capability-number span { padding-inline: .3rem; color: #777982; }
+.capability-number span { padding-inline: .3rem; color: #fff; }
 .capability-card h3 { margin: .7rem 0 .55rem; font-size: clamp(1.35rem, 2vw, 1.8rem); font-weight: 500; letter-spacing: -.055em; }
-.capability-card > p:last-child { max-width: 25rem; margin: 0; color: #c2c3c9; font-size: .9rem; line-height: 1.6; }
-.concept-note { display: flex; align-items: center; gap: .6rem; margin: 1.3rem 0 0; color: #c2c3c9; font-size: .75rem; }
+.capability-card > p:last-child { max-width: 25rem; margin: 0; color: #fff; font-size: .9rem; line-height: 1.6; }
+.concept-note { display: flex; align-items: center; gap: .6rem; margin: 1.3rem 0 0; color: #fff; font-size: .75rem; }
 .concept-note span { width: .42rem; height: .42rem; border-radius: 50%; background: #ab7c65; }
 
 .approach-section { position: relative; z-index: 1; isolation: isolate; overflow: hidden; padding-block: clamp(3.25rem, 6vw, 5rem); background: transparent; }
@@ -96,12 +96,12 @@ button { color: inherit; font: inherit; }
 .approach-copy { position: relative; z-index: 2; width: 100%; text-shadow: 0 2px 24px rgba(0,0,0,.28); }
 .approach-top { display: flex; align-items: end; justify-content: space-between; gap: 3rem; margin-bottom: 2rem; }
 .approach-top h2 { margin-top: .8rem; font-size: clamp(2.3rem, 4vw, 3.6rem); }
-.approach-top .section-intro { max-width: 27rem; margin: 0 0 .35rem; }
+.approach-top .section-intro { max-width: 27rem; margin: 0 0 .35rem; color: #fff; }
 .principle-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 3rem); }
 .principle-list article { display: block; padding: 1.15rem 0 0; border: 0; border-top: 1px solid rgba(255,255,255,.24); }
-.principle-list article > span { display: block; margin-bottom: .7rem; color: #aaaab0; font: 500 .65rem var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .1em; }
+.principle-list article > span { display: block; margin-bottom: .7rem; color: #fff; font: 500 .65rem var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .1em; }
 .principle-list h3 { margin: 0; font-size: 1rem; font-weight: 500; }
-.principle-list p { margin: .4rem 0 0; color: var(--muted); font-size: .82rem; line-height: 1.55; }
+.principle-list p { margin: .4rem 0 0; color: #fff; font-size: .82rem; line-height: 1.55; }
 
 .example-section { background: #f1f0ed; color: #17181c; }
 .example-heading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-bottom: 3rem; }
