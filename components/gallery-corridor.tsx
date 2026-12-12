@@ -15,6 +15,7 @@ import {
   OrthographicCamera,
   PerspectiveCamera,
   PlaneGeometry,
+  Quaternion,
   Raycaster,
   Scene,
   SRGBColorSpace,
@@ -528,6 +529,10 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
     const faceNormal = new Vector3().crossVectors(faceFrame.right, faceFrame.up).normalize();
     faceMesh.position.copy(faceFrame.center);
     faceMesh.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), faceNormal);
+    const faceQuaternion = faceMesh.quaternion.clone();
+    const faceTilt = new Quaternion();
+    const faceAxis = new Vector3(0, 0, 1);
+    const faceMaterialRef = faceMesh.material;
     faceMesh.visible = false;
     faceMesh.renderOrder = 2;
     faceMeshRef.current = faceMesh;
@@ -590,6 +595,7 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
     let shown = 0;
     let openT = 0;
     let openDir = 0;
+    let faceReveal = 0;
     let fade = 0;
     let snapI = 0;
     let snapTimer = 0;
@@ -724,7 +730,12 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
       } else p += (target - p) * (1 - Math.exp(-dt * 4));
       vel += ((p - prev) / Math.max(dt, 1e-4) - vel) * (1 - Math.exp(-dt * 6));
       const nearest = clamp(Math.round(p), 0, n - 1);
-      faceMesh.visible = nearest >= n - 2;
+      const faceTarget = nearest >= n - 2 ? 1 : 0;
+      faceReveal += (faceTarget - faceReveal) * (1 - Math.exp(-dt * 4.5));
+      faceMesh.visible = faceReveal > 0.005;
+      faceMaterialRef.opacity = faceReveal;
+      faceMesh.scale.setScalar(0.82 + faceReveal * 0.18);
+      faceMesh.quaternion.copy(faceQuaternion).multiply(faceTilt.setFromAxisAngle(faceAxis, (1 - faceReveal) * -0.08));
       if (nearest !== activeIdx) setActive((activeIdx = nearest));
 
       const intro = still ? 1 : clamp(time / INTRO, 0, 1);
@@ -772,6 +783,7 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
         if (pc.onAt < 0 && reveal > pc.place.tc - camT + 1)
           pc.onAt = time + (still ? 0 : (pc.echo ? 0.2 : 0.12) + hash(pc.index + (pc.echo ? 40 : 0)) * (pc.echo ? 0.5 : 0.45));
         pc.on = Math.min(1, flicker(pc, pc.index * (pc.echo ? 17 : 13)));
+        pc.mesh.visible = nearest !== n - 1;
         pc.hover += ((hoverIdx === pc.index && openIdx === null ? 1 : 0) - pc.hover) * (1 - Math.exp(-dt * 10));
         const isOpen = !pc.echo && pc.index === shown && openT > 0;
         if (isOpen) {
