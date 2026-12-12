@@ -66,7 +66,7 @@ export default function Home() {
       nextCharacter += 1;
       setTypedHeadline(HERO_HEADLINE.slice(0, nextCharacter));
       if (nextCharacter >= HERO_HEADLINE.length) window.clearInterval(timer);
-    }, 72);
+    }, 112);
 
     return () => window.clearInterval(timer);
   }, []);
@@ -111,11 +111,27 @@ export default function Home() {
               {secondLine}{secondLineStarted && <span className={`typing-caret ${complete ? "is-done" : ""}`} />}
             </motion.span>
           </h1>
-          <p className="hero-copy">Understand how decisions may affect your systems, teams, and the work around them.</p>
-          <div className="hero-actions">
+          <motion.p
+            className="hero-copy"
+            aria-hidden={!complete}
+            initial={{ opacity: 0, y: 12 }}
+            animate={complete ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+            transition={{ duration: 0.72, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          >
+            Understand how decisions may affect your systems, teams, and the work around them.
+          </motion.p>
+          <motion.div
+            className="hero-actions"
+            aria-hidden={!complete}
+            inert={!complete}
+            style={{ pointerEvents: complete ? "auto" : "none" }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={complete ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+            transition={{ duration: 0.78, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
+          >
             <a className="button button-light" href="#approach">Explore Y <span aria-hidden="true">↘</span></a>
             <a className="text-link hero-secondary" href="#capabilities">Discover capabilities <span aria-hidden="true">→</span></a>
-          </div>
+          </motion.div>
         </div>
 
         <a href="#story" className="scroll-cue"><span /> Scroll to explore</a>
