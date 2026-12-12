@@ -214,9 +214,13 @@ export default function Home() {
 
         <section className="approach-section section-pad" id="approach">
           <div className="approach-copy">
-            <p className="eyebrow">THE PLATFORM</p>
-            <h2>Make the next move with more context.</h2>
-            <p className="section-intro">Y is being designed to connect the information behind a change and make its possible effects easier to explore.</p>
+            <div className="approach-top">
+              <div>
+                <p className="eyebrow">THE PLATFORM</p>
+                <h2>Make the next move with more context.</h2>
+              </div>
+              <p className="section-intro">Y is being designed to connect the information behind a change and make its possible effects easier to explore.</p>
+            </div>
             <div className="principle-list">
               <article><span>01</span><div><h3>Connect context</h3><p>Bring relevant organizational knowledge and decisions into the picture.</p></div></article>
               <article><span>02</span><div><h3>Map dependencies</h3><p>See how services, systems, and teams relate to one another.</p></div></article>
