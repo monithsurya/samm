@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState, type CSSProperties } from "react";
 import { motion } from "motion/react";
-import { CurlNoise, ParticleFlow, Prism, Shader } from "shaders/react";
+import { ParticleFlow, Prism, Shader, Strands } from "shaders/react";
 import Dither from "@/components/dither/Dither";
 import { ShaderBackground } from "@/components/shader-background";
 
@@ -193,16 +193,28 @@ export default function Home() {
           </article>
           <article className="story-card story-card-approach">
             <span className="story-index">02 / THE APPROACH</span>
-            <div className="story-graphic approach-curlnoise" aria-hidden="true">
-              <Shader className="story-curlnoise-canvas">
-                <CurlNoise
-                  colorA="#c3b2ff"
-                  colorB="#111116"
-                  scale={2.4}
-                  contrast={0.16}
-                  balance={0.18}
-                  seed={7}
+            <div className="story-graphic approach-strands" aria-hidden="true">
+              <Shader className="story-strands-canvas">
+                <Strands
                   speed={0.42}
+                  amplitude={1.4}
+                  frequency={1.1}
+                  lineCount={10}
+                  lineWidth={0.075}
+                  softness={0.14}
+                  spread={0.58}
+                  stops={[
+                    { color: "#7fe0d0", position: 0 },
+                    { color: "#a995ff", position: 0.5 },
+                    { color: "#7fe0d0", position: 1 },
+                  ]}
+                  colorSpace="oklab"
+                  colorScale={1}
+                  colorVariance={0.55}
+                  colorSpeed={0.34}
+                  pinEdges
+                  start={{ x: 0.04, y: 0.62 }}
+                  end={{ x: 0.96, y: 0.38 }}
                 />
               </Shader>
             </div>
