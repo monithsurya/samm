@@ -187,10 +187,10 @@ export default function Home() {
       </section>
 
       <div className="capabilities-platform">
-        <div className="capabilities-platform-background" aria-hidden="true">
-          <BlackHoleShader className="approach-black-hole-canvas" />
-        </div>
         <section className="capabilities-section section-pad" id="capabilities">
+          <div className="capabilities-background" aria-hidden="true">
+            <BlackHoleShader className="approach-black-hole-canvas" />
+          </div>
           <div className="capabilities-content">
             <div className="capabilities-top">
               <div>
@@ -213,6 +213,9 @@ export default function Home() {
         </section>
 
         <section className="approach-section section-pad" id="approach">
+          <div className="approach-visual" aria-hidden="true">
+            <BlackHoleShader className="approach-black-hole-canvas" />
+          </div>
           <div className="approach-copy">
             <p className="eyebrow">THE PLATFORM</p>
             <h2>Make the next move with more context.</h2>
