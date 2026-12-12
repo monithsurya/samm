@@ -1025,6 +1025,7 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
               >
                 <DitherVeil
                   pattern="bayer"
+                  transparent
                   pixelSize={3}
                   palette="duotone"
                   inkColor="#050505"
@@ -1032,7 +1033,7 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
                   brightness={0.14}
                   revealRadius={150}
                   rim={0.25}
-                  className="pointer-events-auto absolute inset-0 mix-blend-screen"
+                  className="pointer-events-auto absolute inset-0"
                 />
                 <a
                   href="https://github.com/monithsurya/samm"

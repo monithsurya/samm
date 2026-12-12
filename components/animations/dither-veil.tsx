@@ -28,6 +28,7 @@ export interface DitherVeilProps {
   rimColor?: string;
   rim?: number;
   reverse?: boolean;
+  transparent?: boolean;
   wander?: boolean;
   clickBurst?: boolean;
   className?: string;
@@ -308,6 +309,7 @@ uniform float uIntro;
 uniform float uHold;
 uniform vec3 uMatte;
 uniform float uKey;
+uniform float uTransparent;
 uniform vec2 uSize;
 uniform vec4 uBursts[4];
 uniform float uBurstWidth;
@@ -403,7 +405,9 @@ void main() {
   vec2 aspect = vec2(uResolution.x / uResolution.y, 1.0);
   float spread = length((cellUv - 0.5) * aspect) / length(aspect * 0.5);
   float appear = step(spread * 0.72 + bayer(cell + vec2(3.0, 5.0)) * 0.28, uIntro * 1.001);
-  fragColor = vec4(mix(uInk, color, appear), 1.0);
+  float keyed = uKey * (1.0 - smoothstep(0.05, 0.22, distance(raw, uMatte)));
+  float alpha = mix(1.0, within(photoUv) * (1.0 - keyed), uTransparent);
+  fragColor = vec4(mix(uInk, color, appear), alpha * appear);
 }
 `;
 
@@ -424,6 +428,7 @@ const DitherVeil = ({
   rimColor = '#a78bfa',
   rim = 0,
   reverse = false,
+  transparent = false,
   wander = false,
   clickBurst = true,
   className = '',
@@ -450,6 +455,7 @@ const DitherVeil = ({
       rimColor,
       rim,
       reverse,
+      transparent,
       wander,
       clickBurst
     };
@@ -461,7 +467,7 @@ const DitherVeil = ({
     if (!container) return undefined;
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio || 1, 2), alpha: false, antialias: false });
+    const renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio || 1, 2), alpha: true, antialias: false });
     const gl = renderer.gl;
     const canvas = gl.canvas;
     canvas.style.display = 'block';
@@ -537,6 +543,7 @@ const DitherVeil = ({
       uHold: { value: HOLD },
       uMatte: { value: [0, 0, 0] },
       uKey: { value: 0 },
+      uTransparent: { value: 0 },
       uSize: { value: [1, 1] },
       uBursts: { value: Array.from({ length: MAX_BURSTS * 4 }, () => 0) },
       uBurstWidth: { value: 60 }
@@ -755,6 +762,7 @@ const DitherVeil = ({
       viewUniforms.uLod.value = Math.log2(Math.max(cell * texelsPerPixel, 1));
       viewUniforms.uPattern.value = patternIndex;
       viewUniforms.uPalette.value = s.palette === 'rgb' ? 1 : 0;
+      viewUniforms.uTransparent.value = s.transparent ? 1 : 0;
       viewUniforms.uLevels.value = Math.max(2, Math.round(s.levels));
       viewUniforms.uInk.value = hexToRgb(s.inkColor);
       viewUniforms.uPaper.value = hexToRgb(s.paperColor);
