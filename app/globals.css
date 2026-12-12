@@ -96,7 +96,7 @@ button { color: inherit; font: inherit; }
 
 .approach-section { display: grid; grid-template-columns: .95fr 1.05fr; align-items: center; gap: clamp(3rem, 8vw, 8rem); background: #0b0c11; }
 .approach-visual { position: relative; display: grid; height: clamp(380px, 42vw, 580px); place-items: center; overflow: hidden; }
-.approach-holographic-canvas { display: block; width: 100%; height: 100%; }
+.approach-black-hole-canvas { display: block; width: 100%; height: 100%; }
 .approach-copy h2 { margin-top: 1.4rem; font-size: clamp(2.8rem, 5.5vw, 5rem); }
 .approach-copy > .section-intro { margin-top: 1.3rem; }
 .principle-list { margin-top: 2.3rem; border-top: 1px solid var(--line); }

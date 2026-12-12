@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { Holographic, Prism, Shader } from "shaders/react";
 import { ShaderBackground } from "@/components/shader-background";
+import BlackHoleShader from "@/components/shadeon/BlackHoleShader";
 
 const HERO_HEADLINE_FIRST_LINE = "See the impact";
 const HERO_HEADLINE = "See the impact before the change.";
@@ -237,18 +238,7 @@ export default function Home() {
           </div>
         </div>
         <div className="approach-visual" aria-hidden="true">
-          <Shader className="approach-holographic-canvas">
-            <Holographic
-              scale={1.55}
-              hueShift={210}
-              saturation={0.92}
-              roughness={0.2}
-              speed={0.42}
-              crinkle={0.48}
-              sparkle={0.3}
-              edgeSoftness={0.08}
-            />
-          </Shader>
+          <BlackHoleShader className="approach-black-hole-canvas" />
         </div>
       </section>
 
