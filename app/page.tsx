@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { Holographic, Prism, Shader } from "shaders/react";
+import { Prism, Shader } from "shaders/react";
 import { ShaderBackground } from "@/components/shader-background";
 import BlackHoleShader from "@/components/shadeon/BlackHoleShader";
 
@@ -186,61 +186,45 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="capabilities-section section-pad" id="capabilities">
-        <div className="capabilities-holograms" aria-hidden="true">
-          {[0, 112, 248].map((hueShift, index) => (
-            <div className={`capabilities-hologram hologram-${index + 1}`} key={hueShift}>
-              <Shader className="capabilities-hologram-canvas">
-                <Holographic
-                  scale={0.88}
-                  hueShift={hueShift}
-                  saturation={0.9}
-                  roughness={0.24}
-                  speed={0.42}
-                  crinkle={0.42}
-                  sparkle={0.34}
-                  edgeSoftness={0.12}
-                />
-              </Shader>
-            </div>
-          ))}
-        </div>
-        <div className="capabilities-content">
-          <div className="capabilities-top">
-            <div>
-              <p className="eyebrow">CAPABILITIES</p>
-              <h2>Change, with context.</h2>
-            </div>
-            <p className="section-intro">See what connects, what may change, and where the impact could land.</p>
-          </div>
-          <div className="capability-grid">
-            {capabilities.map((feature) => (
-              <article className="capability-card" key={feature.number}>
-                <p className="eyebrow capability-number">{feature.number} <span>/</span> CAPABILITY</p>
-                <h3>{feature.title}</h3>
-                <p>{feature.text}</p>
-              </article>
-            ))}
-          </div>
-          <p className="concept-note"><span /> Y is a product concept in development. These capabilities are planned, not live features.</p>
-        </div>
-      </section>
-
-      <section className="approach-section section-pad" id="approach">
-        <div className="approach-copy">
-          <p className="eyebrow">THE PLATFORM</p>
-          <h2>Make the next move with more context.</h2>
-          <p className="section-intro">Y is being designed to connect the information behind a change and make its possible effects easier to explore.</p>
-          <div className="principle-list">
-            <article><span>01</span><div><h3>Connect context</h3><p>Bring relevant organizational knowledge and decisions into the picture.</p></div></article>
-            <article><span>02</span><div><h3>Map dependencies</h3><p>See how services, systems, and teams relate to one another.</p></div></article>
-            <article><span>03</span><div><h3>Explore outcomes</h3><p>Compare a proposed change with the current state before acting.</p></div></article>
-          </div>
-        </div>
-        <div className="approach-visual" aria-hidden="true">
+      <div className="capabilities-platform">
+        <div className="capabilities-platform-background" aria-hidden="true">
           <BlackHoleShader className="approach-black-hole-canvas" />
         </div>
-      </section>
+        <section className="capabilities-section section-pad" id="capabilities">
+          <div className="capabilities-content">
+            <div className="capabilities-top">
+              <div>
+                <p className="eyebrow">CAPABILITIES</p>
+                <h2>Change, with context.</h2>
+              </div>
+              <p className="section-intro">See what connects, what may change, and where the impact could land.</p>
+            </div>
+            <div className="capability-grid">
+              {capabilities.map((feature) => (
+                <article className="capability-card" key={feature.number}>
+                  <p className="eyebrow capability-number">{feature.number} <span>/</span> CAPABILITY</p>
+                  <h3>{feature.title}</h3>
+                  <p>{feature.text}</p>
+                </article>
+              ))}
+            </div>
+            <p className="concept-note"><span /> Y is a product concept in development. These capabilities are planned, not live features.</p>
+          </div>
+        </section>
+
+        <section className="approach-section section-pad" id="approach">
+          <div className="approach-copy">
+            <p className="eyebrow">THE PLATFORM</p>
+            <h2>Make the next move with more context.</h2>
+            <p className="section-intro">Y is being designed to connect the information behind a change and make its possible effects easier to explore.</p>
+            <div className="principle-list">
+              <article><span>01</span><div><h3>Connect context</h3><p>Bring relevant organizational knowledge and decisions into the picture.</p></div></article>
+              <article><span>02</span><div><h3>Map dependencies</h3><p>See how services, systems, and teams relate to one another.</p></div></article>
+              <article><span>03</span><div><h3>Explore outcomes</h3><p>Compare a proposed change with the current state before acting.</p></div></article>
+            </div>
+          </div>
+        </section>
+      </div>
 
       <section className="example-section section-pad">
         <div className="example-heading">
