@@ -1059,19 +1059,19 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="pointer-events-none absolute left-1/2 top-[44%] z-[5] flex h-[min(62svh,42rem)] w-[min(56vw,56rem)] -translate-x-1/2 -translate-y-1/2 flex-col justify-center overflow-hidden p-6 sm:p-10 md:p-14 max-md:top-[43%] max-md:h-[48svh] max-md:w-[88vw]"
+              className="pointer-events-none absolute left-1/2 top-[44%] z-[5] flex h-[min(58svh,40rem)] w-[min(44vw,42rem)] -translate-x-1/2 -translate-y-1/2 flex-col justify-center overflow-hidden p-5 sm:p-7 md:p-9 max-md:top-[43%] max-md:h-[44svh] max-md:w-[82vw]"
             >
               <div className="absolute inset-0 bg-gradient-to-b from-black/5 via-black/15 to-black/55" />
               <div className="relative max-h-full overflow-y-auto overscroll-contain">
-                <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-white/80 sm:text-xs">
+                <p className="font-mono text-[9px] tracking-[0.16em] uppercase text-white/75 sm:text-[10px]">
                   <span className="mr-2 inline-block size-2 rounded-full align-middle" style={{ backgroundColor: item.color }} />
                   {item.meta}
                 </p>
-                <h2 className="mt-4 max-w-[16ch] text-[clamp(1.6rem,4.4vw,4rem)] leading-[0.98] font-semibold tracking-tight text-balance drop-shadow-[0_2px_16px_rgba(0,0,0,0.55)]" style={{ color: item.color }}>
+                <h2 className="mt-3 max-w-[14ch] text-[clamp(1.5rem,3.2vw,3rem)] leading-[1.02] font-semibold tracking-tight text-balance text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.6)]">
                   {item.title}
                 </h2>
                 {item.description && (
-                  <p className="mt-4 max-w-[52ch] whitespace-pre-line text-sm leading-relaxed text-white/95 drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)] sm:text-base md:text-lg">
+                  <p className="mt-3 max-w-[42ch] whitespace-pre-line text-xs leading-relaxed text-white/85 drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)] sm:text-sm md:text-base">
                     {item.description}
                   </p>
                 )}
