@@ -5,6 +5,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { motion } from "motion/react";
 import { Prism, Shader } from "shaders/react";
 import Dither from "@/components/dither/Dither";
+import DottedSurface from "@/components/dotted-surface";
 import { ShaderBackground } from "@/components/shader-background";
 
 const HERO_HEADLINE_FIRST_LINE = "See the impact";
@@ -193,7 +194,9 @@ export default function Home() {
           </article>
           <article className="story-card story-card-approach">
             <span className="story-index">02 / THE APPROACH</span>
-            <div className="story-graphic graphic-connected" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><b /></div>
+            <div className="story-graphic approach-dots" aria-hidden="true">
+              <DottedSurface className="approach-dotted-surface" size={7} opacity={0.76} />
+            </div>
             <h3>Relationships come together.</h3>
             <p>Y is planned to connect organizational context with system relationships.</p>
           </article>

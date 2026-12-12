@@ -83,6 +83,7 @@ button { color: inherit; font: inherit; }
 .graphic-connected i { z-index: 1; width: .65rem; height: .65rem; border: 1px solid #c1b3ff; border-radius: 50%; background: #171322; box-shadow: 0 0 20px rgba(180,155,255,.5); }
 .graphic-connected i:nth-child(2), .graphic-connected i:nth-child(5) { transform: translateY(18px); }
 .graphic-connected b { position: absolute; z-index: 1; width: 3rem; height: 3rem; border: 1px solid rgba(191,174,255,.8); border-radius: 50%; background: radial-gradient(circle, rgba(179,156,255,.25), rgba(22,19,34,.9) 66%); box-shadow: 0 0 65px rgba(164,133,255,.24); }
+.dotted-surface { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .graphic-rings { display: grid; place-items: center; }
 .graphic-rings i { position: absolute; width: 8rem; aspect-ratio: 1; border: 1px solid rgba(125,219,204,.38); border-radius: 50%; box-shadow: 0 0 45px rgba(125,219,204,.07), inset 0 0 35px rgba(125,219,204,.07); }
 .graphic-rings i:nth-child(2) { width: 12rem; }
