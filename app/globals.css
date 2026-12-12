@@ -94,39 +94,17 @@ button { color: inherit; font: inherit; }
 .graphic-rings i:nth-child(3) { width: 16rem; }
 .graphic-rings i:nth-child(4) { width: 20rem; }
 
-.capabilities-section { background: #f1f0ed; color: #17181c; }
+.capabilities-section { padding-block: clamp(3.25rem, 6vw, 5rem); background: #f7f7f5; color: #17181c; }
 .capabilities-section .eyebrow { color: #66666b; }
-.capabilities-top { display: flex; align-items: end; justify-content: space-between; gap: 3rem; margin-bottom: 3rem; }
-.capabilities-top h2 { margin-top: 1.4rem; }
+.capabilities-top { display: flex; align-items: end; justify-content: space-between; gap: 3rem; margin-bottom: 2rem; }
+.capabilities-top h2 { margin-top: .8rem; font-size: clamp(2.3rem, 4vw, 3.6rem); }
 .capabilities-top .section-intro { max-width: 27rem; margin: 0 0 .35rem; color: #66666b; }
-.capability-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.capability-card { position: relative; overflow: hidden; border: 1px solid rgba(0,0,0,.09); border-radius: 11px; background: #faf9f6; }
-.capability-art { position: relative; display: grid; min-height: clamp(240px, 30vw, 400px); place-items: center; overflow: hidden; background: radial-gradient(ellipse at 50% 58%, color-mix(in srgb, var(--feature-color) 25%, transparent), transparent 54%), #111216; }
-.capability-art::before { position: absolute; inset: 0; content: ""; opacity: .22; background-image: linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px); background-size: 35px 35px; mask-image: radial-gradient(ellipse, black, transparent 72%); }
-.art-index { position: absolute; top: 1rem; left: 1rem; color: rgba(255,255,255,.56); font: .65rem var(--font-geist-mono), ui-monospace, monospace; }
-.capability-copy { padding: 1.35rem 1.4rem 1.6rem; }
-.capability-copy .eyebrow { font-size: .59rem; }
-.capability-copy h3 { margin: 1.05rem 0 .65rem; font-size: 1.55rem; font-weight: 500; letter-spacing: -.055em; }
-.capability-copy > p:last-child { max-width: 27rem; margin: 0; color: #686970; font-size: .9rem; line-height: 1.6; }
-.card-arrow { position: absolute; right: 1.25rem; bottom: 1.65rem; color: #5f6066; }
-.impact-art { position: relative; width: 72%; height: 62%; display: flex; align-items: end; justify-content: center; gap: 7%; border-bottom: 1px solid rgba(255,255,255,.55); }
-.impact-art span { width: 8%; height: 45%; border: 1px solid color-mix(in srgb, var(--feature-color) 75%, white); background: linear-gradient(0deg, color-mix(in srgb, var(--feature-color) 28%, transparent), transparent); box-shadow: 0 0 26px color-mix(in srgb, var(--feature-color) 28%, transparent); }
-.impact-art span:nth-child(2), .impact-art span:nth-child(5) { height: 70%; }
-.impact-art span:nth-child(3) { height: 92%; }
-.impact-art span:nth-child(4) { height: 58%; }
-.impact-art span:nth-child(6) { height: 34%; }
-.impact-art b { position: absolute; left: 50%; top: 2%; width: 8px; height: 8px; border-radius: 50%; background: white; box-shadow: 0 0 22px var(--feature-color); }
-.map-art { position: relative; width: 70%; height: 70%; }
-.map-art::before, .map-art::after { position: absolute; top: 50%; left: 4%; width: 92%; height: 1px; content: ""; background: color-mix(in srgb, var(--feature-color) 65%, transparent); transform: rotate(27deg); }
-.map-art::after { transform: rotate(-27deg); }
-.map-art i, .map-art b { position: absolute; z-index: 1; width: 13px; height: 13px; border: 1px solid var(--feature-color); border-radius: 50%; background: #111216; box-shadow: 0 0 20px color-mix(in srgb, var(--feature-color) 50%, transparent); }
-.map-art i:nth-child(1) { top: 8%; left: 19%; }.map-art i:nth-child(2) { top: 18%; right: 18%; }.map-art i:nth-child(3) { top: 47%; left: 2%; }.map-art i:nth-child(4) { top: 49%; left: 47%; width: 27px; height: 27px; }.map-art i:nth-child(5) { top: 42%; right: 2%; }.map-art i:nth-child(6) { bottom: 9%; left: 19%; }.map-art i:nth-child(7) { bottom: 12%; right: 19%; }
-.scenario-art { position: relative; display: flex; align-items: center; justify-content: center; gap: 1rem; width: 80%; }
-.scenario-art div { display: grid; width: 42%; aspect-ratio: .78; place-items: center; border: 1px solid color-mix(in srgb, var(--feature-color) 66%, transparent); border-radius: 8px; background: linear-gradient(145deg, color-mix(in srgb, var(--feature-color) 12%, transparent), transparent 60%); box-shadow: 0 14px 42px rgba(0,0,0,.24); }
-.scenario-art div::before { width: 54%; height: 54%; border: 1px solid color-mix(in srgb, var(--feature-color) 72%, transparent); border-radius: 50%; content: ""; box-shadow: 0 0 30px color-mix(in srgb, var(--feature-color) 28%, transparent); }
-.scenario-art div:nth-child(2) { transform: translateY(16px); }
-.scenario-art span { position: absolute; bottom: -1.5rem; color: rgba(255,255,255,.55); font: .55rem var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .12em; }
-.scenario-art span:nth-last-child(2) { left: 12%; }.scenario-art span:last-child { right: 12%; }
+.capability-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 3rem); }
+.capability-card { padding: 1.15rem 0 0; border-top: 1px solid rgba(0,0,0,.16); }
+.capability-number { margin: 0; font: .65rem var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .1em; }
+.capability-number span { padding-inline: .3rem; color: #a0a0a3; }
+.capability-card h3 { margin: 1rem 0 .55rem; font-size: clamp(1.35rem, 2vw, 1.8rem); font-weight: 500; letter-spacing: -.055em; }
+.capability-card > p:last-child { max-width: 25rem; margin: 0; color: #686970; font-size: .9rem; line-height: 1.6; }
 .concept-note { display: flex; align-items: center; gap: .6rem; margin: 1.3rem 0 0; color: #686970; font-size: .75rem; }
 .concept-note span { width: .42rem; height: .42rem; border-radius: 50%; background: #ab7c65; }
 
@@ -234,9 +212,8 @@ button { color: inherit; font: inherit; }
   .capabilities-top, .example-heading { display: block; }
   .capabilities-top h2, .example-heading h2 { margin-top: 1.15rem; font-size: clamp(2.7rem, 11vw, 4rem); }
   .capabilities-top .section-intro, .example-heading .section-intro { margin-top: 1rem; }
-  .capability-grid { grid-template-columns: 1fr; gap: .8rem; }
-  .capability-art { min-height: 280px; }
-  .capability-copy { padding: 1.2rem 1.2rem 1.4rem; }
+  .capability-grid { grid-template-columns: 1fr; gap: 1.4rem; }
+  .capabilities-top { margin-bottom: 1.6rem; }
   .approach-section { grid-template-columns: 1fr; gap: 2.8rem; }
   .approach-visual { min-height: 370px; }
   .approach-copy h2 { font-size: clamp(2.8rem, 11vw, 4rem); }

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { ParticleFlow, Prism, Shader, Strands } from "shaders/react";
 import Dither from "@/components/dither/Dither";
@@ -250,26 +250,17 @@ export default function Home() {
       <section className="capabilities-section section-pad" id="capabilities">
         <div className="capabilities-top">
           <div>
-            <p className="eyebrow">A CLEARER VIEW OF CHANGE</p>
-            <h2>From uncertainty<br />to understanding.</h2>
+            <p className="eyebrow">CAPABILITIES</p>
+            <h2>Change, with context.</h2>
           </div>
-          <p className="section-intro">Three capabilities shape the Y concept: map what is connected, explore what may change, and make a more informed decision.</p>
+          <p className="section-intro">See what connects, what may change, and where the impact could land.</p>
         </div>
         <div className="capability-grid">
           {capabilities.map((feature) => (
-            <article className={`capability-card capability-${feature.mark}`} key={feature.number}>
-              <div className="capability-art" style={{ "--feature-color": feature.color } as CSSProperties & { "--feature-color": string }} aria-hidden="true">
-                {feature.mark === "impact" && <div className="impact-art"><span /><span /><span /><span /><span /><span /><b /></div>}
-                {feature.mark === "map" && <div className="map-art"><i /><i /><i /><i /><i /><i /><i /><i /><b /><b /><b /></div>}
-                {feature.mark === "scenario" && <div className="scenario-art"><div /><div /><span>BEFORE</span><span>AFTER</span></div>}
-                <span className="art-index">{feature.number}</span>
-              </div>
-              <div className="capability-copy">
-                <p className="eyebrow">CAPABILITY {feature.number}</p>
-                <h3>{feature.title}</h3>
-                <p>{feature.text}</p>
-              </div>
-              <span className="card-arrow" aria-hidden="true">↗</span>
+            <article className="capability-card" key={feature.number}>
+              <p className="eyebrow capability-number">{feature.number} <span>/</span> CAPABILITY</p>
+              <h3>{feature.title}</h3>
+              <p>{feature.text}</p>
             </article>
           ))}
         </div>
