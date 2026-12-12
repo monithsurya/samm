@@ -5,16 +5,19 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import DitherVeil from "@/components/animations/dither-veil";
 import {
   BufferGeometry,
+  CanvasTexture,
   Color,
   DoubleSide,
   Float32BufferAttribute,
   LinearSRGBColorSpace,
   Mesh,
+  MeshBasicMaterial,
   OrthographicCamera,
   PerspectiveCamera,
   PlaneGeometry,
   Raycaster,
   Scene,
+  SRGBColorSpace,
   ShaderMaterial,
   Vector2,
   Vector3,
@@ -461,6 +464,19 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
   const [active, setActive] = useState(0);
   const [opened, setOpened] = useState<number | null>(null);
   const [hovering, setHovering] = useState(false);
+  const faceTextureRef = useRef<CanvasTexture | null>(null);
+  const faceMeshRef = useRef<Mesh<PlaneGeometry, MeshBasicMaterial> | null>(null);
+  const onFaceCanvas = (canvas: HTMLCanvasElement | null) => {
+    if (!canvas) return;
+    faceTextureRef.current?.dispose();
+    const texture = new CanvasTexture(canvas);
+    texture.colorSpace = SRGBColorSpace;
+    faceTextureRef.current = texture;
+    if (faceMeshRef.current) faceMeshRef.current.material.map = texture;
+  };
+  const updateFaceTexture = () => {
+    if (faceTextureRef.current) faceTextureRef.current.needsUpdate = true;
+  };
   const n = items.length;
 
   useEffect(() => {
@@ -506,6 +522,16 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
     );
     tunnel.frustumCulled = false;
     scene.add(tunnel);
+    const faceMaterial = new MeshBasicMaterial({ map: faceTextureRef.current, transparent: true, side: DoubleSide, depthWrite: false });
+    const faceMesh = new Mesh(new PlaneGeometry(TW * 0.96, TH * 0.96), faceMaterial);
+    const faceFrame = frameAt(endT);
+    const faceNormal = new Vector3().crossVectors(faceFrame.right, faceFrame.up).normalize();
+    faceMesh.position.copy(faceFrame.center);
+    faceMesh.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), faceNormal);
+    faceMesh.visible = false;
+    faceMesh.renderOrder = 2;
+    faceMeshRef.current = faceMesh;
+    scene.add(faceMesh);
 
     const makePiece = (index: number, echo: boolean): Piece => {
       const place = placeFor(index, echo);
@@ -698,6 +724,7 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
       } else p += (target - p) * (1 - Math.exp(-dt * 4));
       vel += ((p - prev) / Math.max(dt, 1e-4) - vel) * (1 - Math.exp(-dt * 6));
       const nearest = clamp(Math.round(p), 0, n - 1);
+      faceMesh.visible = nearest >= n - 2;
       if (nearest !== activeIdx) setActive((activeIdx = nearest));
 
       const intro = still ? 1 : clamp(time / INTRO, 0, 1);
@@ -948,7 +975,7 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
       canvas.removeEventListener("click", onClick);
       clearTimeout(wheelTimer);
       for (const snap of snaps) snap.dispose();
-      for (const m of [tunnel, fadeQuad, ...all.map((pc) => pc.mesh)]) {
+      for (const m of [tunnel, faceMesh, fadeQuad, ...all.map((pc) => pc.mesh)]) {
         m.geometry.dispose();
         m.material.dispose();
       }
@@ -977,6 +1004,7 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
         {...props}
       >
         <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 block size-full touch-none" />
+      <DitherVeil transparent wander onCanvasReady={onFaceCanvas} onFrame={updateFaceTexture} className="pointer-events-none absolute left-0 top-0 h-96 w-72 opacity-0" />
 
         <div aria-live="polite" className="pointer-events-none absolute inset-x-0 bottom-0 p-4 @lg:p-8 @4xl:p-10">
           <AnimatePresence mode="popLayout" initial={false}>
@@ -1021,22 +1049,7 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               className="pointer-events-none absolute inset-0 z-10"
             >
-              <div
-                className="pointer-events-none absolute left-1/2 top-[45%] h-[min(52svh,30rem)] w-[min(40vw,42rem)] -translate-x-1/2 -translate-y-1/2"
-              >
-                <DitherVeil
-                  pattern="bayer"
-                  transparent
-                  fit="contain"
-                  pixelSize={3}
-                  palette="duotone"
-                  inkColor="#050505"
-                  paperColor="#f4f4f5"
-                  brightness={0.14}
-                  revealRadius={150}
-                  rim={0.25}
-                  className="pointer-events-auto absolute inset-0 mix-blend-screen"
-                />
+              <div className="pointer-events-none absolute left-1/2 top-[45%] h-[min(52svh,30rem)] w-[min(40vw,42rem)] -translate-x-1/2 -translate-y-1/2">
                 {shown === n - 1 && (
                   <a
                     href="https://github.com/monithsurya/samm"

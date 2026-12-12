@@ -33,9 +33,11 @@ export interface DitherVeilProps {
   clickBurst?: boolean;
   className?: string;
   style?: CSSProperties;
+  onCanvasReady?: (canvas: HTMLCanvasElement | null) => void;
+  onFrame?: () => void;
 }
 
-type Settings = Required<Omit<DitherVeilProps, 'src' | 'className' | 'style'>>;
+type Settings = Required<Omit<DitherVeilProps, 'src' | 'className' | 'style' | 'onCanvasReady' | 'onFrame'>>;
 
 const DEFAULT_SRC = 'https://images.unsplash.com/photo-1737071371043-761e02b1ef95?q=80&w=1400&auto=format&fit=crop';
 
@@ -432,7 +434,9 @@ const DitherVeil = ({
   wander = false,
   clickBurst = true,
   className = '',
-  style
+  style,
+  onCanvasReady,
+  onFrame
 }: DitherVeilProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef<Settings | null>(null);
@@ -467,13 +471,14 @@ const DitherVeil = ({
     if (!container) return undefined;
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio || 1, 2), alpha: true, antialias: false });
+    const renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio || 1, 2), alpha: true, antialias: false, preserveDrawingBuffer: true });
     const gl = renderer.gl;
     const canvas = gl.canvas;
     canvas.style.display = 'block';
     canvas.style.width = '100%';
     canvas.style.height = '100%';
     container.appendChild(canvas);
+    onCanvasReady?.(canvas);
 
     const gl2 = gl as WebGL2RenderingContext;
     const floatMask = renderer.isWebgl2 && !!renderer.getExtension('EXT_color_buffer_float');
@@ -774,6 +779,7 @@ const DitherVeil = ({
       const intro = image ? Math.min(1, (now - introStart) / INTRO_MS) : 0;
       viewUniforms.uIntro.value = 1 - Math.pow(1 - intro, 2);
       renderer.render({ scene: viewMesh });
+      onFrame?.();
 
       const busy =
         pointer.inside || wanderOn || presence > 0.002 || bursts.length > 0 || now < trailUntil || (image && intro < 1);
@@ -862,6 +868,7 @@ const DitherVeil = ({
       container.removeEventListener('pointercancel', onLeave);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      onCanvasReady?.(null);
     };
   }, [src]);
 
