@@ -149,8 +149,8 @@ export default function Home() {
         <div className="story-prism" aria-hidden="true">
           <Shader className="story-prism-canvas">
             <Prism
-              position={{ x: 0.08, y: 0.62 }}
-              splitPosition={{ x: 0.43, y: 0.43 }}
+              position={{ x: 0.025, y: 0.62 }}
+              splitPosition={{ x: 0.34, y: 0.43 }}
               beamWidth={0.025}
               intensity={1.05}
               spread={0.48}
