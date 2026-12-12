@@ -186,6 +186,24 @@ export default function Home() {
       </section>
 
       <section className="capabilities-section section-pad" id="capabilities">
+        <div className="capabilities-holograms" aria-hidden="true">
+          {[0, 112, 248].map((hueShift, index) => (
+            <div className={`capabilities-hologram hologram-${index + 1}`} key={hueShift}>
+              <Shader className="capabilities-hologram-canvas">
+                <Holographic
+                  scale={0.88}
+                  hueShift={hueShift}
+                  saturation={0.9}
+                  roughness={0.24}
+                  speed={0.42}
+                  crinkle={0.42}
+                  sparkle={0.34}
+                  edgeSoftness={0.12}
+                />
+              </Shader>
+            </div>
+          ))}
+        </div>
         <div className="capabilities-content">
           <div className="capabilities-top">
             <div>
@@ -195,25 +213,9 @@ export default function Home() {
             <p className="section-intro">See what connects, what may change, and where the impact could land.</p>
           </div>
           <div className="capability-grid">
-            {capabilities.map((feature, index) => (
+            {capabilities.map((feature) => (
               <article className="capability-card" key={feature.number}>
-                <div className="capability-card-top">
-                  <p className="eyebrow capability-number">{feature.number} <span>/</span> CAPABILITY</p>
-                  <div className="capability-hologram" aria-hidden="true">
-                    <Shader className="capability-hologram-canvas">
-                      <Holographic
-                        scale={0.62}
-                        hueShift={index * 112}
-                        saturation={0.82}
-                        roughness={0.28}
-                        speed={0.36}
-                        crinkle={0.38}
-                        sparkle={0.28}
-                        edgeSoftness={0.12}
-                      />
-                    </Shader>
-                  </div>
-                </div>
+                <p className="eyebrow capability-number">{feature.number} <span>/</span> CAPABILITY</p>
                 <h3>{feature.title}</h3>
                 <p>{feature.text}</p>
               </article>
