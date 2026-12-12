@@ -1021,11 +1021,9 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
               className="pointer-events-none absolute inset-0 z-10 grid place-items-center"
             >
               <div
-                className="pointer-events-auto relative h-[min(44svh,22rem)] min-h-48 w-[min(84vw,44rem)] overflow-hidden rounded-xl border border-white/25 bg-black shadow-[0_24px_100px_rgba(0,0,0,0.55)]"
-                style={{ backgroundImage: "url('/dither-veil-art.svg')", backgroundPosition: "center", backgroundSize: "cover" }}
+                className="pointer-events-none relative h-[min(72svh,34rem)] w-[min(82vw,28rem)]"
               >
                 <DitherVeil
-                  src="/dither-veil-art.svg"
                   pattern="bayer"
                   pixelSize={3}
                   palette="duotone"
@@ -1034,13 +1032,13 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
                   brightness={0.14}
                   revealRadius={150}
                   rim={0.25}
-                  className="absolute inset-0"
+                  className="pointer-events-auto absolute inset-0 mix-blend-screen"
                 />
                 <a
                   href="https://github.com/monithsurya/samm"
                   target="_blank"
                   rel="noreferrer"
-                  className="absolute left-1/2 top-1/2 z-10 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-white px-6 py-4 text-base font-semibold text-black shadow-lg transition-transform hover:scale-[1.04] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                  className="pointer-events-auto absolute left-1/2 top-1/2 z-10 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-white px-6 py-4 text-base font-semibold text-black shadow-lg transition-transform hover:scale-[1.04] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                 >
                   Get started <span aria-hidden="true">↗</span>
                 </a>
