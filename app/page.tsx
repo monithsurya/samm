@@ -69,12 +69,12 @@ export default function Home() {
 
       if (nextCharacter < HERO_HEADLINE.length) {
         const justTyped = HERO_HEADLINE[nextCharacter - 1];
-        const delay = justTyped === " " ? 190 : 78 + Math.random() * 24;
+        const delay = justTyped === " " ? 110 : 48 + Math.random() * 14;
         timer = window.setTimeout(typeNextCharacter, delay);
       }
     };
 
-    timer = window.setTimeout(typeNextCharacter, 260);
+    timer = window.setTimeout(typeNextCharacter, 180);
     return () => window.clearTimeout(timer);
   }, []);
 
