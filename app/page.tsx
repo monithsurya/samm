@@ -226,13 +226,6 @@ export default function Home() {
       </section>
 
       <section className="approach-section section-pad" id="approach">
-        <div className="approach-visual" aria-hidden="true">
-          <div className="approach-glow" />
-          <div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" />
-          <div className="orbit-node node-one" /><div className="orbit-node node-two" /><div className="orbit-node node-three" />
-          <div className="approach-core">Y</div>
-          <div className="visual-caption">A CONNECTED VIEW OF CHANGE <span>↗</span></div>
-        </div>
         <div className="approach-copy">
           <p className="eyebrow">THE PLATFORM</p>
           <h2>Make the next move with more context.</h2>
@@ -242,6 +235,20 @@ export default function Home() {
             <article><span>02</span><div><h3>Map dependencies</h3><p>See how services, systems, and teams relate to one another.</p></div></article>
             <article><span>03</span><div><h3>Explore outcomes</h3><p>Compare a proposed change with the current state before acting.</p></div></article>
           </div>
+        </div>
+        <div className="approach-visual" aria-hidden="true">
+          <Shader className="approach-holographic-canvas">
+            <Holographic
+              scale={1.55}
+              hueShift={210}
+              saturation={0.92}
+              roughness={0.2}
+              speed={0.42}
+              crinkle={0.48}
+              sparkle={0.3}
+              edgeSoftness={0.08}
+            />
+          </Shader>
         </div>
       </section>
 
