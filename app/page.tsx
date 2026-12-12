@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState, type CSSProperties } from "react";
 import { motion } from "motion/react";
+import { Prism, Shader } from "shaders/react";
 import { ShaderBackground } from "@/components/shader-background";
 
 const HERO_HEADLINE_FIRST_LINE = "See the impact";
@@ -145,6 +146,22 @@ export default function Home() {
       </section>
 
       <section className="story-section section-pad" id="story">
+        <div className="story-prism" aria-hidden="true">
+          <Shader className="story-prism-canvas">
+            <Prism
+              position={{ x: 0.08, y: 0.62 }}
+              splitPosition={{ x: 0.43, y: 0.43 }}
+              beamWidth={0.025}
+              intensity={1.05}
+              spread={0.48}
+              softness={0.16}
+              startFalloff={0.12}
+              endFalloff={0.72}
+              saturation={0.72}
+              speed={0.025}
+            />
+          </Shader>
+        </div>
         <div className="section-heading story-heading">
           <p className="eyebrow">THE BIGGER PICTURE</p>
           <h2>Change never<br className="desktop-break" /> happens in isolation.</h2>

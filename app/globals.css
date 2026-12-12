@@ -60,7 +60,9 @@ button { color: inherit; font: inherit; }
 .scroll-cue { position: absolute; right: clamp(1.25rem, 4vw, 3.5rem); bottom: clamp(1.25rem, 4vw, 2rem); z-index: 1; display: flex; align-items: center; gap: .7rem; color: #fff; font: 500 .62rem/1 var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .08em; writing-mode: vertical-rl; }
 .scroll-cue span { width: 1px; height: 2.7rem; background: linear-gradient(transparent, white); }
 
-.story-section { background: #08090d; }
+.story-section { position: relative; isolation: isolate; overflow: hidden; background: #08090d; }
+.story-prism { position: absolute; z-index: -1; top: 0; right: 0; width: min(88%, 1240px); height: clamp(27rem, 42vw, 36rem); overflow: hidden; opacity: .82; pointer-events: none; background: radial-gradient(ellipse at 58% 32%, rgba(92,78,155,.12), transparent 48%); }
+.story-prism-canvas { display: block; width: 100%; height: 100%; }
 .story-heading { display: grid; grid-template-columns: 1fr 1.2fr 1fr; align-items: end; gap: 2rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
 .story-heading .eyebrow { align-self: start; }
 .story-heading h2, .capabilities-top h2, .approach-copy h2, .example-heading h2, .faq-heading h2, .closing-content h2 { margin: 0; font-size: clamp(2.6rem, 5.6vw, 5.4rem); font-weight: 500; letter-spacing: -.075em; line-height: .98; text-wrap: balance; }
@@ -218,6 +220,7 @@ button { color: inherit; font: inherit; }
   .hero-bottom-line { width: 2rem; }
   .scroll-cue { right: 1.15rem; bottom: 5rem; font-size: .52rem; }
   .story-heading { display: block; margin-bottom: 2rem; }
+  .story-prism { width: 100%; height: 24rem; opacity: .52; }
   .story-heading h2 { margin-top: 1.2rem; font-size: clamp(2.8rem, 12vw, 4.1rem); }
   .story-heading .section-intro { margin-top: 1.1rem; }
   .story-grid { grid-template-columns: 1fr; gap: .7rem; }
