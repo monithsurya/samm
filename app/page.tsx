@@ -262,7 +262,6 @@ export default function Home() {
       <section className="closing-section shader-surface" id="get-started">
         <ShaderBackground className="shader-bg-layer closing-shader" />
         <div className="closing-content">
-          <p className="eyebrow"><span className="eyebrow-dot" /> THE BIGGER PICTURE, CONNECTED</p>
           <h2>See what a change<br />could touch.</h2>
           <p>Explore the Y concept and follow its development.</p>
           <a className="button button-light" href="https://github.com/monithsurya/samm" target="_blank" rel="noreferrer">Get started <span aria-hidden="true">↗</span></a>
