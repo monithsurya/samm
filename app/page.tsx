@@ -62,13 +62,20 @@ export default function Home() {
     }
 
     let nextCharacter = 0;
-    const timer = window.setInterval(() => {
+    let timer = 0;
+    const typeNextCharacter = () => {
       nextCharacter += 1;
       setTypedHeadline(HERO_HEADLINE.slice(0, nextCharacter));
-      if (nextCharacter >= HERO_HEADLINE.length) window.clearInterval(timer);
-    }, 112);
 
-    return () => window.clearInterval(timer);
+      if (nextCharacter < HERO_HEADLINE.length) {
+        const justTyped = HERO_HEADLINE[nextCharacter - 1];
+        const delay = justTyped === " " ? 190 : 78 + Math.random() * 24;
+        timer = window.setTimeout(typeNextCharacter, delay);
+      }
+    };
+
+    timer = window.setTimeout(typeNextCharacter, 260);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const firstLine = typedHeadline.slice(0, HERO_HEADLINE_FIRST_LINE.length);
@@ -99,7 +106,7 @@ export default function Home() {
         <div className="hero-content">
           <h1 aria-label="See the impact before the change.">
             <span aria-hidden="true" className="hero-title-line">
-              {firstLine}{!secondLineStarted && <span className={`typing-caret ${complete ? "is-done" : ""}`} />}
+              {firstLine}{!secondLineStarted && <span className={`typing-caret ${complete ? "is-done" : "is-typing"}`} />}
             </span>
             <motion.span
               aria-hidden="true"
@@ -108,7 +115,7 @@ export default function Home() {
               animate={secondLineStarted ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
               transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
             >
-              {secondLine}{secondLineStarted && <span className={`typing-caret ${complete ? "is-done" : ""}`} />}
+              {secondLine}{secondLineStarted && <span className={`typing-caret ${complete ? "is-done" : "is-typing"}`} />}
             </motion.span>
           </h1>
           <motion.p

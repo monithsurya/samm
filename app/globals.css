@@ -44,7 +44,8 @@ button { color: inherit; font: inherit; }
 .hero-eyebrow { color: rgba(16,17,22,.76); }
 .hero h1 { margin: 0; max-width: 1180px; font-size: clamp(4rem, 8.2vw, 8rem); font-weight: 500; letter-spacing: -.085em; line-height: .91; text-wrap: balance; }
 .hero-title-line { display: block; min-height: .91em; }
-.typing-caret { display: inline-block; width: .055em; height: .73em; margin-left: .08em; background: currentColor; vertical-align: -.035em; animation: caret-blink .9s steps(2, start) infinite; }
+.typing-caret { display: inline-block; width: .055em; height: .73em; margin-left: .08em; background: currentColor; vertical-align: -.035em; animation: caret-blink .9s steps(2, start) infinite; transition: opacity .24s ease; }
+.typing-caret.is-typing { animation: none; }
 .typing-caret.is-done { opacity: 0; animation: none; }
 @keyframes caret-blink { to { visibility: hidden; } }
 .hero-copy { max-width: 37rem; margin: 2rem 0 0; color: rgba(16,17,22,.82); font-size: clamp(1.2rem, 2vw, 1.55rem); line-height: 1.55; }
