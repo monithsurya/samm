@@ -1,8 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { motion } from "motion/react";
 import { ShaderBackground } from "@/components/shader-background";
+
+const HERO_HEADLINE_FIRST_LINE = "See the impact";
 
 const capabilities = [
   {
@@ -49,6 +52,23 @@ const questions = [
 
 export default function Home() {
   const [openQuestion, setOpenQuestion] = useState<number | null>(0);
+  const [typedHeadline, setTypedHeadline] = useState("");
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTypedHeadline(HERO_HEADLINE_FIRST_LINE);
+      return;
+    }
+
+    let nextCharacter = 0;
+    const timer = window.setInterval(() => {
+      nextCharacter += 1;
+      setTypedHeadline(HERO_HEADLINE_FIRST_LINE.slice(0, nextCharacter));
+      if (nextCharacter >= HERO_HEADLINE_FIRST_LINE.length) window.clearInterval(timer);
+    }, 72);
+
+    return () => window.clearInterval(timer);
+  }, []);
 
   return (
     <main className="site-shell">
@@ -69,7 +89,20 @@ export default function Home() {
         </header>
 
         <div className="hero-content">
-          <h1>See the impact<br />before the change.</h1>
+          <h1 aria-label="See the impact before the change.">
+            <span aria-hidden="true" className="hero-title-line">
+              {typedHeadline}<span className={`typing-caret ${typedHeadline === HERO_HEADLINE_FIRST_LINE ? "is-done" : ""}`} />
+            </span>
+            <motion.span
+              aria-hidden="true"
+              className="hero-title-line"
+              initial={{ opacity: 0, y: 14 }}
+              animate={typedHeadline === HERO_HEADLINE_FIRST_LINE ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+              transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+            >
+              before the change.
+            </motion.span>
+          </h1>
           <p className="hero-copy">Understand how decisions may affect your systems, teams, and the work around them.</p>
           <div className="hero-actions">
             <a className="button button-light" href="#approach">Explore Y <span aria-hidden="true">↘</span></a>

@@ -42,8 +42,12 @@ button { color: inherit; font: inherit; }
 .nav-cta:hover, .button:hover { transform: translateY(-2px); background: white; }
 .hero-content { position: relative; z-index: 1; width: min(100%, 1120px); margin: auto 0; padding: clamp(4rem, 10vh, 8rem) 0; }
 .hero-eyebrow { color: rgba(16,17,22,.76); }
-.hero h1 { margin: 0; max-width: 1180px; font-size: clamp(3.4rem, 7vw, 7.25rem); font-weight: 500; letter-spacing: -.085em; line-height: .91; text-wrap: balance; }
-.hero-copy { max-width: 33rem; margin: 2rem 0 0; color: rgba(16,17,22,.82); font-size: clamp(1.05rem, 1.8vw, 1.3rem); line-height: 1.6; }
+.hero h1 { margin: 0; max-width: 1180px; font-size: clamp(4rem, 8.2vw, 8rem); font-weight: 500; letter-spacing: -.085em; line-height: .91; text-wrap: balance; }
+.hero-title-line { display: block; min-height: .91em; }
+.typing-caret { display: inline-block; width: .055em; height: .73em; margin-left: .08em; background: currentColor; vertical-align: -.035em; animation: caret-blink .9s steps(2, start) infinite; }
+.typing-caret.is-done { opacity: 0; animation: none; }
+@keyframes caret-blink { to { visibility: hidden; } }
+.hero-copy { max-width: 37rem; margin: 2rem 0 0; color: rgba(16,17,22,.82); font-size: clamp(1.2rem, 2vw, 1.55rem); line-height: 1.55; }
 .hero-actions { display: flex; align-items: center; gap: 1.6rem; margin-top: 2.2rem; }
 .button { display: inline-flex; align-items: center; gap: 2.4rem; min-height: 3.3rem; border-radius: 6px; padding: 0 1.2rem; font: 600 .68rem/1 var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .055em; text-transform: uppercase; transition: transform .2s ease, background .2s ease; }
 .button-light { background: #f5f5f3; color: #111116; }
@@ -205,8 +209,8 @@ button { color: inherit; font: inherit; }
   .palette-label { display: none; }
   .nav-cta { gap: .65rem; padding: .8rem .75rem; font-size: .55rem; }
   .hero-content { padding: 4rem 0 7rem; }
-  .hero h1 { margin-top: 1rem; font-size: clamp(3.2rem, 13vw, 5rem); }
-  .hero-copy { max-width: 23rem; margin-top: 1.3rem; font-size: 1rem; }
+  .hero h1 { font-size: clamp(3.2rem, 12.5vw, 4.8rem); }
+  .hero-copy { max-width: 23rem; margin-top: 1.3rem; font-size: 1.15rem; }
   .hero-actions { flex-wrap: wrap; gap: 1.1rem; margin-top: 1.6rem; }
   .hero-secondary { font-size: .75rem; }
   .hero-bottom { gap: .65rem; font-size: .52rem; letter-spacing: .08em; }
