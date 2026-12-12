@@ -163,10 +163,8 @@ export default function Home() {
           </Shader>
         </div>
         <div className="section-heading story-heading">
-          <div>
-            <p className="eyebrow">THE BIGGER PICTURE</p>
-            <h2>Change never<br className="desktop-break" /> happens in isolation.</h2>
-          </div>
+          <p className="eyebrow">THE BIGGER PICTURE</p>
+          <h2>Change<br />never<br />happens in<br />isolation.</h2>
           <p className="section-intro">Important context is often scattered across tools and teams. Y is designed to bring the relationships into view.</p>
         </div>
         <div className="story-grid">
