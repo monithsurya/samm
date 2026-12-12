@@ -92,7 +92,6 @@ button { color: inherit; font: inherit; }
 .concept-note span { width: .42rem; height: .42rem; border-radius: 50%; background: #ab7c65; }
 
 .approach-section { position: relative; z-index: 1; isolation: isolate; overflow: hidden; padding-block: clamp(3.25rem, 6vw, 5rem); background: transparent; }
-.approach-section::before { position: absolute; z-index: 1; inset: 0; content: ""; pointer-events: none; background: linear-gradient(90deg, #0b0c11 0%, rgba(11,12,17,.94) 24%, rgba(11,12,17,.72) 43%, rgba(11,12,17,.2) 70%, transparent 100%); }
 .approach-black-hole-canvas { display: block; width: 100%; height: 100%; }
 .approach-copy { position: relative; z-index: 2; width: 100%; text-shadow: 0 2px 24px rgba(0,0,0,.28); }
 .approach-top { display: flex; align-items: end; justify-content: space-between; gap: 3rem; margin-bottom: 2rem; }
@@ -190,7 +189,6 @@ button { color: inherit; font: inherit; }
   .capability-grid { grid-template-columns: 1fr; gap: 1.4rem; }
   .capabilities-top { margin-bottom: 1.6rem; }
   .approach-section { padding-block: 5.5rem; }
-  .approach-section::before { background: linear-gradient(180deg, rgba(11,12,17,.88) 0%, rgba(11,12,17,.72) 45%, rgba(11,12,17,.42) 100%); }
   .approach-top { display: block; margin-bottom: 1.6rem; }
   .approach-top h2 { margin-top: 1.15rem; font-size: clamp(2.7rem, 11vw, 4rem); }
   .approach-top .section-intro { margin-top: 1rem; }
