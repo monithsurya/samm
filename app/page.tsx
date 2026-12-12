@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState, type CSSProperties } from "react";
-import { StippleGradient } from "@/components/stipple-gradient";
+import { ShaderBackground } from "@/components/shader-background";
 
 const capabilities = [
   {
@@ -53,7 +53,7 @@ export default function Home() {
   return (
     <main className="site-shell">
       <section className="hero shader-surface" id="top">
-        <StippleGradient className="hero-stipple" />
+        <ShaderBackground className="shader-bg-layer" />
         <header className="nav-wrap">
           <a href="#top" className="brand" aria-label="Y home">
             <Image src="/y-logo.svg" alt="" aria-hidden width={34} height={30} />
@@ -204,7 +204,7 @@ export default function Home() {
       </section>
 
       <section className="closing-section shader-surface" id="get-started">
-        <StippleGradient className="closing-stipple" />
+        <ShaderBackground className="shader-bg-layer closing-shader" />
         <div className="closing-content">
           <p className="eyebrow"><span className="eyebrow-dot" /> THE BIGGER PICTURE, CONNECTED</p>
           <h2>See what a change<br />could touch.</h2>
