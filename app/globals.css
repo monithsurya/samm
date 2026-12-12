@@ -103,7 +103,7 @@ button { color: inherit; font: inherit; }
 .principle-list h3 { margin: 0; font-size: 1rem; font-weight: 500; }
 .principle-list p { margin: .4rem 0 0; color: #fff; font-size: .82rem; line-height: 1.55; }
 
-.faq-section { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(3rem, 10vw, 10rem); padding-bottom: clamp(3rem, 5vw, 5rem); background: #0b0c11; }
+.faq-section { display: grid; min-height: 100svh; grid-template-columns: .85fr 1.15fr; gap: clamp(3rem, 10vw, 10rem); padding-bottom: clamp(6rem, 10vw, 10rem); background: #0b0c11; }
 .faq-heading h2 { margin-top: 1.4rem; font-size: clamp(2.8rem, 5vw, 4.8rem); }
 .faq-heading .eyebrow { color: #a6a7ad; }
 .faq-heading .section-intro { max-width: 25rem; }
@@ -177,7 +177,7 @@ button { color: inherit; font: inherit; }
   .approach-top h2 { margin-top: 1.15rem; font-size: clamp(2.7rem, 11vw, 4rem); }
   .approach-top .section-intro { margin-top: 1rem; }
   .principle-list { grid-template-columns: 1fr; gap: 1.4rem; }
-  .faq-section { grid-template-columns: 1fr; gap: 2.5rem; padding-bottom: 4rem; }
+  .faq-section { grid-template-columns: 1fr; gap: 2.5rem; padding-bottom: 6rem; }
   .faq-heading h2 { font-size: clamp(2.8rem, 11vw, 4rem); }
   .faq-item button { grid-template-columns: 2rem 1fr 1.5rem; font-size: .9rem; }
   .faq-answer { margin-left: 2.5rem; }
