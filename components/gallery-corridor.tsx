@@ -222,32 +222,6 @@ function buildTunnel(length: number) {
   return geo;
 }
 
-function buildEndWall(t: number) {
-  const f = frameAt(t);
-  const g = grid(48, 40, (c, r) => {
-    const u = c / 48;
-    const v = r / 40;
-    const p = f.center
-      .clone()
-      .addScaledVector(f.right, (u - 0.5) * TW)
-      .addScaledVector(f.up, (v - 0.5) * TH);
-    const n = new Vector3().crossVectors(f.right, f.up).normalize();
-    return { p, n, uv: [u, v] as [number, number] };
-  });
-  const geo = new BufferGeometry();
-  geo.setAttribute("position", new Float32BufferAttribute(g.pos, 3));
-  geo.setAttribute("uv", new Float32BufferAttribute(g.uv, 2));
-  geo.setIndex(g.idx);
-  return new Mesh(
-    geo,
-    new ShaderMaterial({
-      side: DoubleSide,
-      vertexShader: `varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
-      fragmentShader: `varying vec2 vUv; void main(){vec2 q=abs(fract(vUv*vec2(24.0,20.0)-0.5)-0.5);float line=1.0-smoothstep(0.018,0.055,min(q.x,q.y));float glow=exp(-length((vUv-0.5)*vec2(1.5,1.0))*4.0);vec3 col=vec3(0.008)+vec3(0.72)*line*0.58+vec3(0.12,0.10,0.18)*glow;gl_FragColor=vec4(col,1.0);}`,
-    }),
-  );
-}
-
 function buildPanel(pl: Place) {
   const g = grid(24, 18, (c, r) => {
     const u = c / 24;
@@ -530,10 +504,8 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
         },
       }),
     );
-    const endWall = buildEndWall(endT);
     tunnel.frustumCulled = false;
     scene.add(tunnel);
-    scene.add(endWall);
 
     const makePiece = (index: number, echo: boolean): Piece => {
       const place = placeFor(index, echo);
@@ -976,7 +948,7 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
       canvas.removeEventListener("click", onClick);
       clearTimeout(wheelTimer);
       for (const snap of snaps) snap.dispose();
-      for (const m of [tunnel, endWall, fadeQuad, ...all.map((pc) => pc.mesh)]) {
+      for (const m of [tunnel, fadeQuad, ...all.map((pc) => pc.mesh)]) {
         m.geometry.dispose();
         m.material.dispose();
       }
@@ -1040,17 +1012,17 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
         </div>
 
         <AnimatePresence>
-          {shown === n - 1 && (
+          {shown >= n - 2 && (
             <motion.div
               key="final-cta"
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="pointer-events-none absolute inset-0 z-10 grid place-items-center"
+              className="pointer-events-none absolute inset-0 z-10"
             >
               <div
-                className="pointer-events-none relative h-[min(72svh,34rem)] w-[min(82vw,28rem)]"
+                className="pointer-events-none absolute left-1/2 top-[64%] h-[min(54svh,26rem)] w-[min(42vw,22rem)] -translate-x-1/2 -translate-y-1/2"
               >
                 <DitherVeil
                   pattern="bayer"
@@ -1064,14 +1036,16 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
                   rim={0.25}
                   className="pointer-events-auto absolute inset-0"
                 />
-                <a
-                  href="https://github.com/monithsurya/samm"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="pointer-events-auto absolute left-1/2 top-1/2 z-10 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-white px-6 py-4 text-base font-semibold text-black shadow-lg transition-transform hover:scale-[1.04] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-                >
-                  Get started <span aria-hidden="true">↗</span>
-                </a>
+                {shown === n - 1 && (
+                  <a
+                    href="https://github.com/monithsurya/samm"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="pointer-events-auto absolute left-1/2 top-1/2 z-10 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-white px-6 py-4 text-base font-semibold text-black shadow-lg transition-transform hover:scale-[1.04] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                  >
+                    Get started <span aria-hidden="true">↗</span>
+                  </a>
+                )}
               </div>
             </motion.div>
           )}
