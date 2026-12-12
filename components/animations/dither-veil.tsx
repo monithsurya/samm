@@ -408,7 +408,9 @@ void main() {
   float spread = length((cellUv - 0.5) * aspect) / length(aspect * 0.5);
   float appear = step(spread * 0.72 + bayer(cell + vec2(3.0, 5.0)) * 0.28, uIntro * 1.001);
   float keyed = uKey * (1.0 - smoothstep(0.05, 0.22, distance(raw, uMatte)));
-  float alpha = mix(1.0, within(photoUv) * (1.0 - keyed), uTransparent);
+  float luminance = dot(raw, vec3(0.2126, 0.7152, 0.0722));
+  float silhouette = max(1.0 - keyed, smoothstep(0.025, 0.16, luminance));
+  float alpha = mix(1.0, within(photoUv) * silhouette, uTransparent);
   fragColor = vec4(mix(uInk, color, appear), alpha * appear);
 }
 `;
