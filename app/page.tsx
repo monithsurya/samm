@@ -171,22 +171,23 @@ export default function Home() {
         <div className="story-grid">
           <article className="story-card story-card-problem">
             <span className="story-index">01 / THE CHALLENGE</span>
-            <div className="story-graphic challenge-dither-stage" aria-hidden="true">
-              <Dither
-                className="challenge-dither"
-                waveColor="#b21f7f"
-                backgroundColor="transparent"
-                ditherMode="bayer"
-                waveSpeed={0.045}
-                waveFrequency={3}
-                waveAmplitude={0.3}
-                colorNum={4}
-                pixelSize={2}
-                enableMouseInteraction
-                mouseRadius={0.3}
-                trail={0.45}
-                clickRipple={false}
-              />
+            <div className="story-graphic outcome-particleflow" aria-hidden="true">
+              <Shader className="story-particleflow-canvas">
+                <ParticleFlow
+                  count={3200}
+                  force={0.75}
+                  swirl={18}
+                  momentum={0.58}
+                  ambient={0.2}
+                  speed={0.8}
+                  shape="comet"
+                  size={1.15}
+                  trails={0.32}
+                  colorA="#8fe5d5"
+                  colorB="#c2b1ff"
+                  colorSpace="oklab"
+                />
+              </Shader>
             </div>
             <h3>Context gets lost.</h3>
             <p>Knowledge, decisions, and dependencies live in different places.</p>
@@ -223,23 +224,22 @@ export default function Home() {
           </article>
           <article className="story-card story-card-outcome">
             <span className="story-index">03 / THE OUTCOME</span>
-            <div className="story-graphic outcome-particleflow" aria-hidden="true">
-              <Shader className="story-particleflow-canvas">
-                <ParticleFlow
-                  count={3200}
-                  force={0.75}
-                  swirl={18}
-                  momentum={0.58}
-                  ambient={0.2}
-                  speed={0.8}
-                  shape="comet"
-                  size={1.15}
-                  trails={0.32}
-                  colorA="#8fe5d5"
-                  colorB="#c2b1ff"
-                  colorSpace="oklab"
-                />
-              </Shader>
+            <div className="story-graphic challenge-dither-stage" aria-hidden="true">
+              <Dither
+                className="challenge-dither"
+                waveColor="#b21f7f"
+                backgroundColor="transparent"
+                ditherMode="bayer"
+                waveSpeed={0.045}
+                waveFrequency={3}
+                waveAmplitude={0.3}
+                colorNum={4}
+                pixelSize={2}
+                enableMouseInteraction
+                mouseRadius={0.3}
+                trail={0.45}
+                clickRipple={false}
+              />
             </div>
             <h3>Decisions gain context.</h3>
             <p>Review possible effects before you decide what to change.</p>
