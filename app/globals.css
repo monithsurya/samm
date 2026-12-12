@@ -69,7 +69,7 @@ button { color: inherit; font: inherit; }
 .story-heading .section-intro { margin: 0 0 .2rem; font-size: 1rem; }
 .story-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .story-card { position: relative; min-height: 370px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; padding: 1.4rem; background: linear-gradient(150deg, #16171c, #0e0f14 68%); }
-.story-index { position: relative; z-index: 1; color: #a1a2a9; font: 500 .61rem/1 var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .13em; }
+.story-index { position: absolute; top: 3.95rem; left: 1.4rem; z-index: 2; color: #fff; font: 500 .66rem/1 var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .13em; text-shadow: 0 1px 12px rgba(0,0,0,.9); }
 .story-card h3 { position: absolute; bottom: 4.2rem; left: 1.4rem; z-index: 1; margin: 0; font-size: clamp(1.35rem, 2vw, 1.8rem); font-weight: 500; letter-spacing: -.045em; }
 .story-card p { position: absolute; bottom: 1.4rem; left: 1.4rem; max-width: 24rem; margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.55; }
 .story-graphic { position: absolute; inset: 3.6rem 1rem 8rem; overflow: hidden; opacity: .9; }
