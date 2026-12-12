@@ -112,7 +112,10 @@ button { color: inherit; font: inherit; }
 .faq-item button { display: grid; width: 100%; grid-template-columns: 2.6rem 1fr 2rem; align-items: center; gap: .5rem; border: 0; padding: 1.35rem 0; background: transparent; text-align: left; cursor: pointer; font-size: .98rem; }
 .faq-number { color: #878992; font: .65rem var(--font-geist-mono), ui-monospace, monospace; }
 .faq-icon { justify-self: end; color: #b4b5bc; font-size: 1.3rem; font-weight: 300; }
-.faq-item > p { max-width: 42rem; margin: -.25rem 2rem 1.4rem 3.1rem; color: var(--muted); font-size: .87rem; line-height: 1.7; animation: answer-in .28s ease both; }
+.faq-answer { max-width: 42rem; margin: -.25rem 2rem 1.4rem 3.1rem; animation: answer-in .28s ease both; }
+.faq-answer p { margin: 0; color: var(--muted); font-size: .87rem; line-height: 1.7; }
+.faq-answer a { display: inline-flex; align-items: center; margin-top: .65rem; color: #d8d8dc; font-size: .72rem; text-decoration: underline; text-decoration-color: rgba(255,255,255,.32); text-underline-offset: .22em; transition: color .2s ease, text-decoration-color .2s ease; }
+.faq-answer a:hover { color: #fff; text-decoration-color: currentColor; }
 @keyframes answer-in { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
 
 .closing-section { min-height: 470px; margin: 0 16px 16px; padding: clamp(2rem, 6vw, 5rem); display: flex; align-items: center; }
@@ -177,7 +180,8 @@ button { color: inherit; font: inherit; }
   .faq-section { grid-template-columns: 1fr; gap: 2.5rem; }
   .faq-heading h2 { font-size: clamp(2.8rem, 11vw, 4rem); }
   .faq-item button { grid-template-columns: 2rem 1fr 1.5rem; font-size: .9rem; }
-  .faq-item > p { margin-left: 2.5rem; font-size: .82rem; }
+  .faq-answer { margin-left: 2.5rem; }
+  .faq-answer p { font-size: .82rem; }
   .closing-section { min-height: 470px; margin: 0 8px 8px; border-radius: 15px; padding: 1.5rem; }
   .closing-content h2 { font-size: clamp(3rem, 12vw, 4.8rem); }
   .closing-content > p:not(.eyebrow) { max-width: 18rem; line-height: 1.6; }

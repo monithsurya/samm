@@ -37,19 +37,23 @@ const capabilities = [
 const questions = [
   {
     q: "What is Y?",
-    a: "Y is a concept for organizational change intelligence: a way to understand the relationships behind systems and decisions before making a change.",
+    a: "Y is a product concept for connecting system relationships with the organizational knowledge and decisions around them. The goal is to help teams see relevant context before they make a change; it is not a live analysis tool yet.",
+    reference: { label: "Free background reading: Google SRE book", href: "https://sre.google/sre-book/" },
   },
   {
     q: "Can Y analyze my systems today?",
     a: "Not yet. This site presents the product direction. It does not connect to repositories or inspect live systems.",
+    reference: { label: "Free background reading: NIST guide to change impact", href: "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-128.pdf" },
   },
   {
     q: "How does Y plan to use organizational context?",
-    a: "A planned Mnema integration would bring relevant organizational knowledge and decisions into change assessment.",
+    a: "A planned Mnema integration is intended to bring relevant organizational knowledge and decisions alongside system dependencies. This is planned work, not a feature available on this site today.",
+    reference: { label: "Free background reading: AWS dependency telemetry", href: "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops01-bp03.html" },
   },
   {
     q: "Where can I follow the project?",
     a: "The project repository is the best place to follow development and see the current source code.",
+    reference: { label: "Open the project repository", href: "https://github.com/monithsurya/samm" },
   },
 ];
 
@@ -242,7 +246,14 @@ export default function Home() {
               <button type="button" aria-expanded={openQuestion === index} onClick={() => setOpenQuestion(openQuestion === index ? null : index)}>
                 <span className="faq-number">{String(index + 1).padStart(2, "0")}</span><span>{item.q}</span><span className="faq-icon">{openQuestion === index ? "−" : "+"}</span>
               </button>
-              {openQuestion === index && <p>{item.a}</p>}
+              {openQuestion === index && (
+                <div className="faq-answer">
+                  <p>{item.a}</p>
+                  <a href={item.reference.href} target="_blank" rel="noreferrer">
+                    {item.reference.label}<span aria-hidden="true"> ↗</span>
+                  </a>
+                </div>
+              )}
             </article>
           ))}
         </div>
