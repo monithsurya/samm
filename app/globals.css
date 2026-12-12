@@ -94,9 +94,11 @@ button { color: inherit; font: inherit; }
 .concept-note { display: flex; align-items: center; gap: .6rem; margin: 1.3rem 0 0; color: #686970; font-size: .75rem; }
 .concept-note span { width: .42rem; height: .42rem; border-radius: 50%; background: #ab7c65; }
 
-.approach-section { display: grid; grid-template-columns: .95fr 1.05fr; align-items: center; gap: clamp(3rem, 8vw, 8rem); background: #0b0c11; }
-.approach-visual { position: relative; display: grid; height: clamp(380px, 42vw, 580px); place-items: center; overflow: hidden; }
+.approach-section { position: relative; isolation: isolate; display: flex; min-height: 100svh; align-items: center; overflow: hidden; background: #0b0c11; }
+.approach-section::before { position: absolute; z-index: 1; inset: 0; content: ""; pointer-events: none; background: linear-gradient(90deg, #0b0c11 0%, rgba(11,12,17,.94) 24%, rgba(11,12,17,.72) 43%, rgba(11,12,17,.2) 70%, transparent 100%); }
+.approach-visual { position: absolute; z-index: 0; inset: 0; overflow: hidden; }
 .approach-black-hole-canvas { display: block; width: 100%; height: 100%; }
+.approach-copy { position: relative; z-index: 2; width: min(58rem, 58%); text-shadow: 0 2px 24px rgba(0,0,0,.28); }
 .approach-copy h2 { margin-top: 1.4rem; font-size: clamp(2.8rem, 5.5vw, 5rem); }
 .approach-copy > .section-intro { margin-top: 1.3rem; }
 .principle-list { margin-top: 2.3rem; border-top: 1px solid var(--line); }
@@ -158,8 +160,7 @@ button { color: inherit; font: inherit; }
   .story-heading { grid-template-columns: 1fr 1.6fr; }
   .story-heading h2 { grid-column: 2; }
   .story-heading .section-intro { grid-column: 2; }
-  .approach-section { grid-template-columns: 1fr 1fr; gap: 3rem; }
-  .approach-visual { min-height: 430px; }
+  .approach-copy { width: min(42rem, 68%); }
   .faq-section { grid-template-columns: .8fr 1.2fr; gap: 3rem; }
   .footer-main { gap: 3rem; }
 }
@@ -195,8 +196,9 @@ button { color: inherit; font: inherit; }
   .hologram-2 { top: 44%; right: -2.5rem; width: 8rem; height: 8rem; }
   .hologram-3 { bottom: -1rem; left: 38%; width: 7rem; height: 7rem; }
   .capabilities-top { margin-bottom: 1.6rem; }
-  .approach-section { grid-template-columns: 1fr; gap: 2.8rem; }
-  .approach-visual { height: min(90vw, 390px); min-height: 320px; }
+  .approach-section { min-height: 100svh; padding-block: 5.5rem; }
+  .approach-section::before { background: linear-gradient(180deg, rgba(11,12,17,.88) 0%, rgba(11,12,17,.72) 45%, rgba(11,12,17,.42) 100%); }
+  .approach-copy { width: 100%; }
   .approach-copy h2 { font-size: clamp(2.8rem, 11vw, 4rem); }
   .example-flow { grid-template-columns: 1fr; gap: .7rem; }
   .architecture-card { min-height: 270px; }
