@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { Prism, Shader } from "shaders/react";
+import { Holographic, Prism, Shader } from "shaders/react";
 import { ShaderBackground } from "@/components/shader-background";
 
 const HERO_HEADLINE_FIRST_LINE = "See the impact";
@@ -195,9 +195,25 @@ export default function Home() {
             <p className="section-intro">See what connects, what may change, and where the impact could land.</p>
           </div>
           <div className="capability-grid">
-            {capabilities.map((feature) => (
+            {capabilities.map((feature, index) => (
               <article className="capability-card" key={feature.number}>
-                <p className="eyebrow capability-number">{feature.number} <span>/</span> CAPABILITY</p>
+                <div className="capability-card-top">
+                  <p className="eyebrow capability-number">{feature.number} <span>/</span> CAPABILITY</p>
+                  <div className="capability-hologram" aria-hidden="true">
+                    <Shader className="capability-hologram-canvas">
+                      <Holographic
+                        scale={0.62}
+                        hueShift={index * 112}
+                        saturation={0.82}
+                        roughness={0.28}
+                        speed={0.36}
+                        crinkle={0.38}
+                        sparkle={0.28}
+                        edgeSoftness={0.12}
+                      />
+                    </Shader>
+                  </div>
+                </div>
                 <h3>{feature.title}</h3>
                 <p>{feature.text}</p>
               </article>
