@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@theme {
+  --color-bg: #000000; --color-bg2: #030304; --color-card: #060607; --color-fg: #F4F4F5;
+  --color-muted: #A1A1AA; --color-line: #27272F; --color-violet: #A78BFA; --color-blue: #60A5FA;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+html { background: #000000; color: #F4F4F5; }
+section[id] { scroll-margin-top: 64px; }
+.nx .react-flow__node { background: #13131A; border: 1px solid #27272F; color: #F4F4F5; border-radius: 6px;
+  font: 500 12px var(--font-mono); display: flex; align-items: center; justify-content: center; padding: 0; box-shadow: none; }
+.nx .react-flow__node.origin { border-color: #A78BFA; color: #A78BFA; }
+.nx .react-flow__handle { opacity: 0; }
+.nx .react-flow__edge-path { stroke: #3A3A45; stroke-width: 1.25; }
+.nx .react-flow__edge.hot .react-flow__edge-path { stroke: #A78BFA; }
