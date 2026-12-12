@@ -3,9 +3,8 @@
 import Image from "next/image";
 import { useEffect, useState, type CSSProperties } from "react";
 import { motion } from "motion/react";
-import { Prism, Shader } from "shaders/react";
+import { CurlNoise, Prism, Shader } from "shaders/react";
 import Dither from "@/components/dither/Dither";
-import DottedSurface from "@/components/dotted-surface";
 import { ShaderBackground } from "@/components/shader-background";
 
 const HERO_HEADLINE_FIRST_LINE = "See the impact";
@@ -194,8 +193,18 @@ export default function Home() {
           </article>
           <article className="story-card story-card-approach">
             <span className="story-index">02 / THE APPROACH</span>
-            <div className="story-graphic approach-dots" aria-hidden="true">
-              <DottedSurface className="approach-dotted-surface" size={7} opacity={0.76} />
+            <div className="story-graphic approach-curlnoise" aria-hidden="true">
+              <Shader className="story-curlnoise-canvas">
+                <CurlNoise
+                  colorA="#c3b2ff"
+                  colorB="#111116"
+                  scale={2.4}
+                  contrast={0.16}
+                  balance={0.18}
+                  seed={7}
+                  speed={0.42}
+                />
+              </Shader>
             </div>
             <h3>Relationships come together.</h3>
             <p>Y is planned to connect organizational context with system relationships.</p>
