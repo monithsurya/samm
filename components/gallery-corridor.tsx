@@ -45,26 +45,26 @@ type Piece = {
 };
 
 const DEFAULT_ITEMS: CorridorItem[] = [
-  { title: "Every change has a consequence. See them before they happen.", meta: "ORGANIZATIONAL CHANGE INTELLIGENCE · EXPLORE Y", color: "#dedee0", description: "Understand how decisions ripple across your organization. Map dependencies, explore possible outcomes and evaluate the impact of change before committing to it." },
-  { title: "One decision. Hundreds of possible consequences.", meta: "OVERVIEW · ORGANIZATIONAL CONTEXT", color: "#a78bfa", description: "Organizations rarely operate as isolated systems. A change to one service can affect APIs, databases, infrastructure, workflows and the people who depend on them.\n\nYet important decisions are often made with incomplete visibility into these relationships.\n\nY is designed around a simple question: before making a change, can we understand what else might change with it?" },
-  { title: "Hidden dependencies", meta: "OVERVIEW · THE PROBLEM", color: "#ff765a", description: "Critical relationships are often scattered across tools, documentation and codebases." },
-  { title: "Unclear consequences", meta: "OVERVIEW · THE PROBLEM", color: "#53d7ff", description: "Teams may understand the immediate change but overlook downstream effects." },
-  { title: "Fragmented context", meta: "OVERVIEW · THE PROBLEM", color: "#7cf2b3", description: "Decisions, technical knowledge and operational information are rarely viewed together." },
-  { title: "Understand the full surface area of change.", meta: "CAPABILITIES · DISCOVER CAPABILITIES", color: "#c9a7ff", description: "These capabilities describe the intended product. They are in concept and are not yet available." },
-  { title: "Impact Analysis", meta: "CAPABILITIES", color: "#ffbd54", description: "Understand which systems, services, workflows and teams may be affected by a proposed change." },
-  { title: "Dependency Mapping", meta: "CAPABILITIES", color: "#5ce1c5", description: "Explore relationships between code, data, infrastructure, documentation, tasks and organizational knowledge." },
-  { title: "What-if Simulation", meta: "CAPABILITIES", color: "#53d7ff", description: "Examine hypothetical changes and compare possible outcomes without modifying production systems." },
-  { title: "Risk Intelligence", meta: "CAPABILITIES", color: "#ff765a", description: "Identify potential failure points, migration risks, operational dependencies and areas of uncertainty." },
-  { title: "Scenario Comparison", meta: "CAPABILITIES", color: "#a78bfa", description: "Compare different approaches to the same change using estimated impact, complexity, risk and dependencies." },
-  { title: "Change Planning", meta: "CAPABILITIES", color: "#7cf2b3", description: "Convert analysis into structured implementation steps, validation checks and recommendations for human review." },
-  { title: "From a proposed change to a clearer decision.", meta: "HOW IT WORKS", color: "#dedee0", description: "Connect Mnema — Access authorized organizational context and existing knowledge.\n\nDescribe a Change — Define the decision or modification you want to evaluate.\n\nAnalyze Dependencies — Identify potentially connected systems, relationships and workflows.\n\nEvaluate Scenarios — Explore potential consequences, risks and alternative approaches.\n\nReview the Impact — Understand the findings and recommendations before making a decision." },
-  { title: "What happens when you replace PostgreSQL with MongoDB?", meta: "EXAMPLE ANALYSIS · ILLUSTRATIVE DEMONSTRATION — NOT LIVE ANALYSIS", color: "#ffbd54", description: "No repository, database or system has been inspected. This example shows the kind of reasoning Y is intended to support." },
-  { title: "Current architecture", meta: "EXAMPLE ANALYSIS", color: "#dedee0", description: "Application → Backend API → PostgreSQL" },
-  { title: "Proposed architecture", meta: "EXAMPLE ANALYSIS", color: "#a78bfa", description: "Application → Backend API → MongoDB" },
-  { title: "Potentially affected areas", meta: "EXAMPLE ANALYSIS", color: "#5ce1c5", description: "Categories a review of this change would typically need to cover.\n\nData model compatibility\nQuery and transaction logic\nBackend services\nAPI behaviour\nMigration strategy\nData validation\nTesting requirements\nOperational monitoring" },
-  { title: "Questions Y should help answer", meta: "EXAMPLE ANALYSIS", color: "#53d7ff", description: "Which services depend on the existing database?\n\nWhich queries or data structures require redesign?\n\nWhat migration risks should be considered?\n\nWhich application components need validation?\n\nWhat tests should be performed before deployment?" },
-  { title: "Your organizational context. A deeper layer of intelligence.", meta: "MNEMA INTEGRATION", color: "#c9a7ff", description: "Mnema provides a foundation for connecting organizational knowledge, decisions and context. Y is envisioned as an additional intelligence layer that uses relevant context to reason about the potential consequences of change.\n\nMnema → Organizational Context → Y → Impact Intelligence\n\nIn this intended model, Mnema holds context such as decisions, documentation and system knowledge, and Y draws on the relevant parts to assess a proposed change. This is a planned relationship; no integration is active today.\n\nExplore Mnema (link coming soon)" },
-  { title: "Make decisions with the bigger picture.", meta: "Y · DOCUMENTATION (COMING SOON)", color: "#dedee0", description: "Understand the relationships behind your organization before changing the systems that keep it running." },
+  { title: "See the impact before the change.", meta: "ORGANIZATIONAL CHANGE INTELLIGENCE · EXPLORE Y", color: "#dedee0", description: "See how decisions affect systems and teams.\nMake informed changes with more context." },
+  { title: "One decision can affect many systems.", meta: "OVERVIEW · ORGANIZATIONAL CONTEXT", color: "#a78bfa", description: "A change can ripple across connected services.\nY helps make those relationships visible." },
+  { title: "Hidden dependencies", meta: "OVERVIEW · THE PROBLEM", color: "#ff765a", description: "Important connections are spread across tools.\nY brings them into one view." },
+  { title: "Unclear consequences", meta: "OVERVIEW · THE PROBLEM", color: "#53d7ff", description: "Local changes can have wider effects.\nSee potential impacts earlier." },
+  { title: "Fragmented context", meta: "OVERVIEW · THE PROBLEM", color: "#7cf2b3", description: "Key knowledge is split across teams.\nBring useful context together." },
+  { title: "Understand the impact of change.", meta: "CAPABILITIES · DISCOVER CAPABILITIES", color: "#c9a7ff", description: "Explore the capabilities Y is designed to offer.\nThese features are still in concept." },
+  { title: "Impact Analysis", meta: "CAPABILITIES", color: "#ffbd54", description: "See which systems and teams may be affected.\nReview impact before making a change." },
+  { title: "Dependency Mapping", meta: "CAPABILITIES", color: "#5ce1c5", description: "Map connections across code and infrastructure.\nExplore how systems rely on each other." },
+  { title: "What-if Simulation", meta: "CAPABILITIES", color: "#53d7ff", description: "Explore a proposed change before it happens.\nCompare possible outcomes safely." },
+  { title: "Risk Intelligence", meta: "CAPABILITIES", color: "#ff765a", description: "Surface possible risks and weak points.\nKnow what may need closer review." },
+  { title: "Scenario Comparison", meta: "CAPABILITIES", color: "#a78bfa", description: "Compare different ways to make a change.\nWeigh their impact and complexity." },
+  { title: "Change Planning", meta: "CAPABILITIES", color: "#7cf2b3", description: "Turn analysis into clear next steps.\nKeep people in control of decisions." },
+  { title: "From change to clearer decisions.", meta: "HOW IT WORKS", color: "#dedee0", description: "Connect context, map dependencies, and compare scenarios.\nReview likely impacts before deciding." },
+  { title: "What if PostgreSQL became MongoDB?", meta: "EXAMPLE ANALYSIS · ILLUSTRATIVE ONLY", color: "#ffbd54", description: "This is a simplified example, not a live analysis.\nNo systems or repositories were inspected." },
+  { title: "Current architecture", meta: "EXAMPLE ANALYSIS", color: "#dedee0", description: "Application → API → PostgreSQL.\nA simplified view of the current setup." },
+  { title: "Proposed architecture", meta: "EXAMPLE ANALYSIS", color: "#a78bfa", description: "Application → API → MongoDB.\nA proposal to review before implementation." },
+  { title: "Potential impact", meta: "EXAMPLE ANALYSIS", color: "#5ce1c5", description: "Review data, services, and migration needs.\nPlan validation and testing before rollout." },
+  { title: "Questions to consider", meta: "EXAMPLE ANALYSIS", color: "#53d7ff", description: "Which services depend on the current database?\nWhat needs to change, migrate, and be tested?" },
+  { title: "Organizational context, connected.", meta: "MNEMA INTEGRATION · PLANNED", color: "#c9a7ff", description: "Mnema holds organizational knowledge and decisions.\nY is planned to use context when assessing change." },
+  { title: "Make decisions with the bigger picture.", meta: "Y · DOCUMENTATION (COMING SOON)", color: "#dedee0", description: "See how change may affect your organization.\nMake informed decisions with greater clarity." },
 ];
 
 const CELL = 0.8;
@@ -204,7 +204,7 @@ function buildTunnel(length: number) {
     const cols = Math.round((b - a) / 0.4);
     const g = grid(cols, rows, (c, r) => {
       const s = a + ((b - a) * c) / cols;
-      const t = -4 + r * 0.3;
+      const t = -4 + ((length + 4) * r) / rows;
       // nudge corner vertices inside this side so they take its normal
       const { p, n } = onWall(s + (c === 0 ? 1e-4 : c === cols ? -1e-4 : 0), t);
       return { p, n, uv: [s, t] };
@@ -220,6 +220,32 @@ function buildTunnel(length: number) {
   geo.setAttribute("uv", new Float32BufferAttribute(uv, 2));
   geo.setIndex(idx);
   return geo;
+}
+
+function buildEndWall(t: number) {
+  const f = frameAt(t);
+  const g = grid(48, 40, (c, r) => {
+    const u = c / 48;
+    const v = r / 40;
+    const p = f.center
+      .clone()
+      .addScaledVector(f.right, (u - 0.5) * TW)
+      .addScaledVector(f.up, (v - 0.5) * TH);
+    const n = new Vector3().crossVectors(f.right, f.up).normalize();
+    return { p, n, uv: [u, v] as [number, number] };
+  });
+  const geo = new BufferGeometry();
+  geo.setAttribute("position", new Float32BufferAttribute(g.pos, 3));
+  geo.setAttribute("uv", new Float32BufferAttribute(g.uv, 2));
+  geo.setIndex(g.idx);
+  return new Mesh(
+    geo,
+    new ShaderMaterial({
+      side: DoubleSide,
+      vertexShader: `varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+      fragmentShader: `varying vec2 vUv; void main(){vec2 q=abs(fract(vUv*vec2(24.0,20.0)-0.5)-0.5);float line=1.0-smoothstep(0.018,0.055,min(q.x,q.y));float glow=exp(-length((vUv-0.5)*vec2(1.5,1.0))*4.0);vec3 col=vec3(0.008)+vec3(0.72)*line*0.58+vec3(0.12,0.10,0.18)*glow;gl_FragColor=vec4(col,1.0);}`,
+    }),
+  );
 }
 
 function buildPanel(pl: Place) {
@@ -479,9 +505,10 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
     const scene = new Scene();
     const camera = new PerspectiveCamera(55, 1, 0.05, 140);
     const ray = new Raycaster();
+    const endT = placeFor(n - 1, false).tc + SPACING * 0.45;
 
     const tunnel = new Mesh(
-      buildTunnel(START + (n - 1) * SPACING + 60),
+      buildTunnel(endT),
       new ShaderMaterial({
         vertexShader: TUNNEL_VERTEX,
         fragmentShader: TUNNEL_FRAGMENT,
@@ -503,8 +530,10 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
         },
       }),
     );
+    const endWall = buildEndWall(endT);
     tunnel.frustumCulled = false;
     scene.add(tunnel);
+    scene.add(endWall);
 
     const makePiece = (index: number, echo: boolean): Piece => {
       const place = placeFor(index, echo);
@@ -947,7 +976,7 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
       canvas.removeEventListener("click", onClick);
       clearTimeout(wheelTimer);
       for (const snap of snaps) snap.dispose();
-      for (const m of [tunnel, fadeQuad, ...all.map((pc) => pc.mesh)]) {
+      for (const m of [tunnel, endWall, fadeQuad, ...all.map((pc) => pc.mesh)]) {
         m.geometry.dispose();
         m.material.dispose();
       }
