@@ -230,8 +230,6 @@ void main() {
   vec3 mapped = col * ((1.0 - exp(-peak * 1.25)) / peak);
   mapped = mix(mapped, u_color4 * (1.0 - exp(-peak * 1.25)), smoothstep(0.5, 3.5, peak) * 0.65);
   mapped += u_color1;
-  // Deepen the shadow and lift the illuminated disk for a punchier image.
-  mapped = clamp((mapped - 0.28) * 1.45 + 0.28, 0.0, 1.0);
   gl_FragColor = vec4(dither(clamp(mapped, 0.0, 1.0)), 1.0);
 }
 `;
@@ -351,7 +349,7 @@ export default function BlackHoleShader({ className }: { className?: string }) {
       gl.uniform3fv(locations.color4, colors[3]);
       // Pull the disk back slightly so the full-screen composition has more breathing room.
       gl.uniform1f(locations.scale, 1.5);
-      gl.uniform1f(locations.intensity, 1.45);
+      gl.uniform1f(locations.intensity, 1.3);
       gl.uniform1f(locations.seed, 0.42);
       gl.uniform1f(locations.tilt, 12);
       gl.uniform1f(locations.x, 0.12);
