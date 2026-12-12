@@ -348,7 +348,7 @@ export default function BlackHoleShader({ className }: { className?: string }) {
       gl.uniform3fv(locations.color3, colors[2]);
       gl.uniform3fv(locations.color4, colors[3]);
       // Pull the disk back slightly so the full-screen composition has more breathing room.
-      gl.uniform1f(locations.scale, 1.4);
+      gl.uniform1f(locations.scale, 2.1);
       gl.uniform1f(locations.intensity, 1.3);
       gl.uniform1f(locations.seed, 0.42);
       gl.uniform1f(locations.tilt, 12);
