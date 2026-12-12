@@ -60,8 +60,8 @@ button { color: inherit; font: inherit; }
 .scroll-cue { position: absolute; right: clamp(1.25rem, 4vw, 3.5rem); bottom: clamp(1.25rem, 4vw, 2rem); z-index: 1; display: flex; align-items: center; gap: .7rem; color: #fff; font: 500 .62rem/1 var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .08em; writing-mode: vertical-rl; }
 .scroll-cue span { width: 1px; height: 2.7rem; background: linear-gradient(transparent, white); }
 
-.story-section { position: relative; isolation: isolate; overflow: hidden; background: #f7f7f5; color: #17181c; }
-.story-section .eyebrow { color: #66666b; }
+.story-section { position: relative; isolation: isolate; overflow: hidden; background: #08090d; color: #f5f5f3; }
+.story-section .eyebrow { color: #aaaab0; }
 .story-prism { position: absolute; z-index: -1; top: 0; left: 0; width: 100%; height: clamp(27rem, 42vw, 36rem); overflow: hidden; opacity: .24; pointer-events: none; }
 .story-prism-canvas { display: block; width: 100%; height: 100%; }
 .story-heading { display: flex; align-items: end; justify-content: space-between; gap: 3rem; margin-bottom: 2rem; }
@@ -69,10 +69,10 @@ button { color: inherit; font: inherit; }
 .story-heading h2, .capabilities-top h2, .approach-copy h2, .example-heading h2, .faq-heading h2, .closing-content h2 { margin: 0; font-size: clamp(2.6rem, 5.6vw, 5.4rem); font-weight: 500; letter-spacing: -.075em; line-height: .98; text-wrap: balance; }
 .story-heading .section-intro { max-width: 27rem; margin: 0 0 .35rem; color: #66666b; font-size: 1rem; }
 .story-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.story-card { min-width: 0; padding: 1.15rem 0 0; border-top: 1px solid rgba(0,0,0,.16); }
-.story-index { color: #66666b; font: 500 .66rem/1 var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .13em; }
+.story-card { min-width: 0; padding: 1.15rem 0 0; border-top: 1px solid rgba(255,255,255,.2); }
+.story-index { color: #aaaab0; font: 500 .66rem/1 var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .13em; }
 .story-card h3 { margin: 1rem 0 .55rem; font-size: clamp(1.35rem, 2vw, 1.8rem); font-weight: 500; letter-spacing: -.045em; }
-.story-card p { max-width: 25rem; margin: 0; color: #686970; font-size: .9rem; line-height: 1.55; }
+.story-card p { max-width: 25rem; margin: 0; color: #aaaab0; font-size: .9rem; line-height: 1.55; }
 
 .capabilities-section { padding-block: clamp(3.25rem, 6vw, 5rem); background: #f7f7f5; color: #17181c; }
 .capabilities-section .eyebrow { color: #66666b; }
