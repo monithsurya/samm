@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type CSSProperties, type PointerEvent } from "react";
+import { useState, type CSSProperties } from "react";
+import { StippleGradient } from "@/components/stipple-gradient";
 
 const capabilities = [
   {
@@ -46,22 +47,13 @@ const questions = [
   },
 ];
 
-const palettes = ["rose", "violet", "mint", "sunset", "blue"] as const;
-
 export default function Home() {
-  const [palette, setPalette] = useState(0);
   const [openQuestion, setOpenQuestion] = useState<number | null>(0);
 
-  function moveShader(event: PointerEvent<HTMLElement>) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty("--pointer-x", `${((event.clientX - rect.left) / rect.width) * 100}%`);
-    event.currentTarget.style.setProperty("--pointer-y", `${((event.clientY - rect.top) / rect.height) * 100}%`);
-  }
-
   return (
-    <main className="site-shell" data-palette={palettes[palette]}>
-      <section className="hero shader-surface" id="top" onPointerMove={moveShader}>
-        <div className="shader-wash" aria-hidden="true" />
+    <main className="site-shell">
+      <section className="hero shader-surface" id="top">
+        <StippleGradient className="hero-stipple" />
         <header className="nav-wrap">
           <a href="#top" className="brand" aria-label="Y home">
             <Image src="/y-logo.svg" alt="" aria-hidden width={34} height={30} />
@@ -73,16 +65,6 @@ export default function Home() {
             <a href="#faq">FAQ</a>
           </nav>
           <div className="nav-actions">
-            <button
-              type="button"
-              className="palette-switch"
-              aria-label="Change shader palette"
-              title="Change shader palette"
-              onClick={() => setPalette((palette + 1) % palettes.length)}
-            >
-              <span className="palette-dot" />
-              <span className="palette-label">Color</span>
-            </button>
             <a className="nav-cta" href="#capabilities">Get started <span aria-hidden="true">↗</span></a>
           </div>
         </header>
@@ -221,8 +203,8 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="closing-section shader-surface" id="get-started" onPointerMove={moveShader}>
-        <div className="shader-wash" aria-hidden="true" />
+      <section className="closing-section shader-surface" id="get-started">
+        <StippleGradient className="closing-stipple" />
         <div className="closing-content">
           <p className="eyebrow"><span className="eyebrow-dot" /> THE BIGGER PICTURE, CONNECTED</p>
           <h2>See what a change<br />could touch.</h2>
