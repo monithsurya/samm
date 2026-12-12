@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import { ShaderBackground } from "@/components/shader-background";
 
 const HERO_HEADLINE_FIRST_LINE = "See the impact";
+const HERO_HEADLINE = "See the impact before the change.";
 
 const capabilities = [
   {
@@ -56,19 +57,26 @@ export default function Home() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setTypedHeadline(HERO_HEADLINE_FIRST_LINE);
+      setTypedHeadline(HERO_HEADLINE);
       return;
     }
 
     let nextCharacter = 0;
     const timer = window.setInterval(() => {
       nextCharacter += 1;
-      setTypedHeadline(HERO_HEADLINE_FIRST_LINE.slice(0, nextCharacter));
-      if (nextCharacter >= HERO_HEADLINE_FIRST_LINE.length) window.clearInterval(timer);
+      setTypedHeadline(HERO_HEADLINE.slice(0, nextCharacter));
+      if (nextCharacter >= HERO_HEADLINE.length) window.clearInterval(timer);
     }, 72);
 
     return () => window.clearInterval(timer);
   }, []);
+
+  const firstLine = typedHeadline.slice(0, HERO_HEADLINE_FIRST_LINE.length);
+  const secondLineStarted = typedHeadline.length > HERO_HEADLINE_FIRST_LINE.length + 1;
+  const secondLine = secondLineStarted
+    ? HERO_HEADLINE.slice(HERO_HEADLINE_FIRST_LINE.length + 1, typedHeadline.length)
+    : "";
+  const complete = typedHeadline === HERO_HEADLINE;
 
   return (
     <main className="site-shell">
@@ -91,16 +99,16 @@ export default function Home() {
         <div className="hero-content">
           <h1 aria-label="See the impact before the change.">
             <span aria-hidden="true" className="hero-title-line">
-              {typedHeadline}<span className={`typing-caret ${typedHeadline === HERO_HEADLINE_FIRST_LINE ? "is-done" : ""}`} />
+              {firstLine}{!secondLineStarted && <span className={`typing-caret ${complete ? "is-done" : ""}`} />}
             </span>
             <motion.span
               aria-hidden="true"
               className="hero-title-line"
               initial={{ opacity: 0, y: 14 }}
-              animate={typedHeadline === HERO_HEADLINE_FIRST_LINE ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+              animate={secondLineStarted ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
               transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
             >
-              before the change.
+              {secondLine}{secondLineStarted && <span className={`typing-caret ${complete ? "is-done" : ""}`} />}
             </motion.span>
           </h1>
           <p className="hero-copy">Understand how decisions may affect your systems, teams, and the work around them.</p>
