@@ -221,7 +221,7 @@ button { color: inherit; font: inherit; }
 .mnema-connect-shell { position: relative; display: grid; min-height: 100svh; place-items: center; overflow: hidden; isolation: isolate; padding: clamp(1rem, 4vw, 3.5rem); background: #000; color: #f5f5f3; }
 .mnema-butterflies-background { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; opacity: .47; }
 .mnema-connect-shade { position: absolute; z-index: 1; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, rgba(0,0,0,.16) 0%, rgba(0,0,0,.52) 62%, rgba(0,0,0,.8) 100%); }
-.mnema-connect-panel { position: relative; z-index: 2; display: grid; width: min(100%, 1000px); min-height: min(70svh, 690px); place-items: center; border: 1px solid rgba(255,255,255,.18); border-radius: 18px; background: rgba(7,7,7,.84); box-shadow: 0 30px 100px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.04); backdrop-filter: blur(18px); }
+.mnema-connect-panel { position: relative; z-index: 2; display: grid; width: min(100%, 1000px); min-height: min(70svh, 690px); place-items: center; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; }
 .mnema-back-button { position: absolute; top: clamp(1rem, 2vw, 1.5rem); left: clamp(1rem, 2vw, 1.5rem); display: grid; width: 2.4rem; height: 2.4rem; place-items: center; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; background: rgba(255,255,255,.07); color: #f5f5f3; font-size: 1.3rem; line-height: 1; transition: background .2s ease, border-color .2s ease; }
 .mnema-back-button:hover { border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.12); }
 .mnema-connect-content { width: min(calc(100% - 2rem), 410px); padding: 4rem 0 3rem; text-align: center; }
