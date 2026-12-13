@@ -1089,9 +1089,7 @@ function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: Gallery
               <div className="pointer-events-none absolute left-1/2 top-[45%] h-[min(52svh,30rem)] w-[min(40vw,42rem)] -translate-x-1/2 -translate-y-1/2">
                 {shown === n - 1 && (
                   <a
-                    href="https://github.com/monithsurya/samm"
-                    target="_blank"
-                    rel="noreferrer"
+                    href="/signin"
                     className="pointer-events-auto absolute left-1/2 top-1/2 z-10 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-white px-6 py-4 text-base font-semibold text-black shadow-lg transition-transform hover:scale-[1.04] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                   >
                     Get started <span aria-hidden="true">↗</span>
