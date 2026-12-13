@@ -276,7 +276,7 @@ export default function Home() {
             <p>Understand the relationships behind your organization before changing the systems that keep it running.</p>
           </div>
           <div className="footer-links"><span className="eyebrow">EXPLORE</span><a href="#capabilities">Capabilities</a><a href="#approach">How it works</a><a href="#faq">FAQ</a></div>
-          <div className="footer-links"><span className="eyebrow">PROJECT</span><a href="https://github.com/monithsurya/samm" target="_blank" rel="noreferrer">GitHub ↗</a><span>Mnema integration · planned</span><span>Documentation · coming soon</span></div>
+          <div className="footer-links"><span className="eyebrow">PROJECT</span><a href="https://github.com/monithsurya/samm" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://pixelui.dev/backgrounds/ascii-jellyfish" target="_blank" rel="noreferrer">Jellyfish background · Pixel UI ↗</a><span>Mnema integration · planned</span><span>Documentation · coming soon</span></div>
         </div>
         <div className="footer-bottom"><span>© {new Date().getFullYear()} Y. Product concept in development.</span><a href="#top">Back to top ↑</a></div>
       </footer>
