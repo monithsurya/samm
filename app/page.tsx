@@ -105,7 +105,7 @@ export default function Home() {
             <a href="#faq">FAQ</a>
           </nav>
           <div className="nav-actions">
-            <a className="nav-cta" href="#capabilities">Get started <span aria-hidden="true">↗</span></a>
+            <a className="nav-cta" href="/signin">Get started <span aria-hidden="true">↗</span></a>
           </div>
         </header>
 
@@ -264,7 +264,7 @@ export default function Home() {
         <div className="closing-content">
           <h2>See what a change<br />could touch.</h2>
           <p>Explore the Y concept and follow its development.</p>
-          <a className="button button-light" href="https://github.com/monithsurya/samm" target="_blank" rel="noreferrer">Get started <span aria-hidden="true">↗</span></a>
+          <a className="button button-light" href="/signin">Get started <span aria-hidden="true">↗</span></a>
         </div>
         <span className="closing-coordinate" aria-hidden="true">Y / CHANGE INTELLIGENCE</span>
       </section>
