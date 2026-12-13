@@ -1,11 +1,22 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AsciiButterflies } from "@/components/ui/pixel/ascii-butterflies";
 
 export default function WorkspacePage() {
   const [connectMessage, setConnectMessage] = useState("");
+  const [contentVisible, setContentVisible] = useState(false);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setContentVisible(true);
+      return;
+    }
+
+    const revealTimer = window.setTimeout(() => setContentVisible(true), 1100);
+    return () => window.clearTimeout(revealTimer);
+  }, []);
 
   return (
     <main className="mnema-connect-shell">
@@ -17,7 +28,11 @@ export default function WorkspacePage() {
       />
       <div className="mnema-connect-shade" aria-hidden="true" />
 
-      <section className="mnema-connect-panel" aria-labelledby="mnema-connect-title">
+      <section
+        className={`mnema-connect-panel ${contentVisible ? "is-visible" : ""}`}
+        aria-labelledby="mnema-connect-title"
+        inert={!contentVisible}
+      >
         <a className="mnema-back-button" href="/" aria-label="Back to Y">←</a>
 
         <div className="mnema-connect-content">
