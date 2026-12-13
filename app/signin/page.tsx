@@ -36,7 +36,7 @@ export default function SignInPage() {
 
       <section className="auth-main" aria-labelledby="auth-title">
         <div className="auth-content">
-          <h1 id="auth-title">Welcome to Y</h1>
+          <h1 id="auth-title">Welcome!</h1>
 
           <div className="auth-social-actions">
             <button type="button" className="auth-social-button" onClick={() => showSocialDemo("Google")}>
