@@ -3,9 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
-  ChevronDown,
   FileClock,
   FileText,
   GitCompareArrows,
@@ -15,11 +14,11 @@ import {
   Plus,
   Settings2,
   Waypoints,
+  X,
 } from "lucide-react";
 import styles from "@/app/workspace/connected/dashboard.module.css";
 
 const overviewHref = "/workspace/connected";
-
 const workspaceItems = [
   { label: "Overview", slug: "overview", href: overviewHref, icon: LayoutDashboard },
   { label: "New Impact Analysis", slug: "analysis", href: `${overviewHref}/analysis`, icon: Plus },
@@ -28,15 +27,11 @@ const workspaceItems = [
   { label: "Scenario Lab", slug: "scenarios", href: `${overviewHref}/scenarios`, icon: GitCompareArrows },
   { label: "Analysis History", slug: "history", href: `${overviewHref}/history`, icon: FileClock },
 ];
-
 const manageItems = [
   { label: "Connections", slug: "connections", href: `${overviewHref}/connections`, icon: Waypoints },
   { label: "Settings", slug: "settings", href: `${overviewHref}/settings`, icon: Settings2 },
 ];
-
 const allItems = [...workspaceItems, ...manageItems];
-const demoSettingsKey = "mnema-nexus-demo-settings";
-type ShellSettings = { workspaceName?: string; profileName?: string };
 
 function activeSlug(pathname: string) {
   if (pathname === overviewHref || pathname === `${overviewHref}/`) return "overview";
@@ -49,72 +44,28 @@ export function NexusShell({ children }: { children: ReactNode }) {
   const active = activeSlug(pathname);
   const currentItem = allItems.find((item) => item.slug === active) ?? workspaceItems[0];
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
-  const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
-  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const [workspaceName, setWorkspaceName] = useState("Nexus workspace");
-  const [profileName, setProfileName] = useState("Preview session");
-
-  useEffect(() => {
-    const applySettings = (value: ShellSettings) => {
-      if (value.workspaceName) setWorkspaceName(value.workspaceName);
-      if (value.profileName) setProfileName(value.profileName);
-    };
-    try {
-      const stored = window.localStorage.getItem(demoSettingsKey);
-      if (stored) applySettings(JSON.parse(stored) as ShellSettings);
-    } catch {
-      // Keep the explicit demo defaults if local storage is unavailable.
-    }
-    const handleUpdate = (event: Event) => applySettings((event as CustomEvent<ShellSettings>).detail ?? {});
-    window.addEventListener("nexus-demo-settings-updated", handleUpdate);
-    return () => window.removeEventListener("nexus-demo-settings-updated", handleUpdate);
-  }, []);
-
-  const closeMenus = () => {
-    setWorkspaceMenuOpen(false);
-    setProfileMenuOpen(false);
-    setMobileNavigationOpen(false);
-  };
+  const closeNavigation = () => setMobileNavigationOpen(false);
 
   return (
     <div className={styles.appShell}>
-      {mobileNavigationOpen && (
-        <button className={styles.mobileScrim} aria-label="Close navigation" onClick={() => setMobileNavigationOpen(false)} />
-      )}
+      {mobileNavigationOpen && <button className={styles.mobileScrim} aria-label="Close navigation" onClick={closeNavigation} />}
 
       <aside className={`${styles.sidebar} ${mobileNavigationOpen ? styles.sidebarOpen : ""}`} aria-label="Workspace navigation">
-        <Link className={styles.brand} href="/" aria-label="Mnema Nexus home" onClick={closeMenus}>
+        <Link className={styles.brand} href="/" aria-label="Mnema Nexus home" onClick={closeNavigation}>
           <span className={styles.brandMark}><Image src="/y-logo.svg" alt="" width={23} height={19} /></span>
           <span className={styles.brandText}><strong>Mnema Nexus</strong><small>CHANGE INTELLIGENCE</small></span>
         </Link>
 
-        <div className={styles.workspacePickerWrap}>
-          <button className={styles.workspacePicker} aria-expanded={workspaceMenuOpen} onClick={() => { setWorkspaceMenuOpen(!workspaceMenuOpen); setProfileMenuOpen(false); }}>
-            <span className={styles.workspaceGlyph}>N</span>
-            <span className={styles.workspaceIdentity}><strong>{workspaceName}</strong><small>Demo environment</small></span>
-            <ChevronDown size={14} aria-hidden="true" />
-          </button>
-          {workspaceMenuOpen && (
-            <div className={styles.sidebarMenu}>
-              <span className={styles.menuEyebrow}>ACTIVE WORKSPACE</span>
-              <strong>{workspaceName}</strong>
-              <small>Illustrative organization · Northstar Systems</small>
-              <Link href={`${overviewHref}/settings#general`} onClick={closeMenus}>Workspace settings <Settings2 size={14} aria-hidden="true" /></Link>
-            </div>
-          )}
+        <div className={styles.workspacePicker} aria-label="Current workspace">
+          <span className={styles.workspaceGlyph}>Y</span>
+          <span className={styles.workspaceIdentity}><strong>Y workspace</strong><small>Workspace</small></span>
         </div>
 
         <nav className={styles.navigation} aria-label="Main navigation">
           <p className={styles.navLabel}>WORKSPACE</p>
           <div className={styles.navGroup}>
             {workspaceItems.map(({ label, slug, href, icon: Icon }) => (
-              <Link
-                className={`${styles.navItem} ${active === slug ? styles.navItemActive : ""}`}
-                href={href}
-                key={slug}
-                aria-current={active === slug ? "page" : undefined}
-                onClick={closeMenus}
-              >
+              <Link className={`${styles.navItem} ${active === slug ? styles.navItemActive : ""}`} href={href} key={slug} aria-current={active === slug ? "page" : undefined} onClick={closeNavigation}>
                 <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
                 <span>{label}</span>
               </Link>
@@ -124,7 +75,7 @@ export function NexusShell({ children }: { children: ReactNode }) {
           <p className={`${styles.navLabel} ${styles.navLabelSecondary}`}>MANAGE</p>
           <div className={styles.navGroup}>
             {manageItems.map(({ label, slug, href, icon: Icon }) => (
-              <Link className={`${styles.navItem} ${active === slug ? styles.navItemActive : ""}`} href={href} key={slug} aria-current={active === slug ? "page" : undefined} onClick={closeMenus}>
+              <Link className={`${styles.navItem} ${active === slug ? styles.navItemActive : ""}`} href={href} key={slug} aria-current={active === slug ? "page" : undefined} onClick={closeNavigation}>
                 <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
                 <span>{label}</span>
               </Link>
@@ -133,48 +84,33 @@ export function NexusShell({ children }: { children: ReactNode }) {
         </nav>
 
         <div className={styles.sidebarBottom}>
-          <Link className={styles.connectionMini} href={`${overviewHref}/connections`} onClick={closeMenus}>
+          <Link className={styles.connectionMini} href={`${overviewHref}/connections`} onClick={closeNavigation}>
             <span className={styles.connectionMiniIcon}><Waypoints size={13} aria-hidden="true" /></span>
-            <span><strong>Mnema connection</strong><small>Preview · not connected</small></span>
+            <span><strong>Mnema connection</strong><small>Not connected</small></span>
             <span className={styles.connectionMiniDot} />
           </Link>
-
-          <div className={styles.profileWrap}>
-            <Link className={styles.profileButton} href={`${overviewHref}/settings#profile`} onClick={closeMenus}>
-              <span className={styles.avatar}>Y</span>
-              <span className={styles.profileText}><strong>{profileName}</strong><small>Workspace member · demo</small></span>
-              <ChevronDown size={14} className={styles.profileHelp} aria-hidden="true" />
-            </Link>
-          </div>
+          <Link className={styles.profileButton} href={`${overviewHref}/settings#appearance`} onClick={closeNavigation}>
+            <span className={styles.avatar}>Y</span>
+            <span className={styles.profileText}><strong>Workspace settings</strong><small>Appearance</small></span>
+            <Settings2 size={14} className={styles.profileHelp} aria-hidden="true" />
+          </Link>
         </div>
       </aside>
 
       <div className={styles.mainColumn}>
         <header className={styles.topbar}>
           <div className={styles.topbarLeading}>
-            <button className={styles.mobileMenuButton} aria-label="Open navigation" onClick={() => setMobileNavigationOpen(true)}>
-              <Menu size={18} aria-hidden="true" />
+            <button className={styles.mobileMenuButton} aria-label={mobileNavigationOpen ? "Close navigation" : "Open navigation"} onClick={() => setMobileNavigationOpen((open) => !open)}>
+              {mobileNavigationOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
             </button>
             <div className={styles.breadcrumbs}>
               <Link href={overviewHref}>Nexus</Link><span className={styles.breadcrumbSlash}>/</span><strong>{currentItem.label}</strong>
             </div>
           </div>
           <div className={styles.topbarActions}>
-            <span className={styles.connectionBadge}><span /> DEMO ENVIRONMENT</span>
-            <button className={styles.topbarProfile} aria-label="Open demo profile menu" aria-expanded={profileMenuOpen} onClick={() => { setProfileMenuOpen(!profileMenuOpen); setWorkspaceMenuOpen(false); }}>
-              <span>Y</span><ChevronDown size={13} aria-hidden="true" />
-            </button>
-            {profileMenuOpen && (
-              <div className={styles.headerProfileMenu}>
-                <span className={styles.menuEyebrow}>DEMO PROFILE</span>
-                <strong>{profileName}</strong>
-                <small>No real account is signed in.</small>
-                <Link href={`${overviewHref}/settings#profile`} onClick={closeMenus}>Profile settings <Settings2 size={14} aria-hidden="true" /></Link>
-              </div>
-            )}
+            <Link className={styles.topbarProfile} href={`${overviewHref}/settings#appearance`} aria-label="Workspace settings">Y</Link>
           </div>
         </header>
-
         <div className={styles.routeContent}>{children}</div>
       </div>
     </div>
