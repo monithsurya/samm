@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { AsciiButterflies } from "@/components/ui/pixel/ascii-butterflies";
 
 export default function WorkspacePage() {
-  const [connectMessage, setConnectMessage] = useState("");
   const [contentVisible, setContentVisible] = useState(false);
 
   useEffect(() => {
@@ -48,16 +47,12 @@ export default function WorkspacePage() {
           <h1 id="mnema-connect-title">Mnema</h1>
           <p>Connect your Mnema account to Y.</p>
 
-          <button
+          <a
             className="mnema-connect-button"
-            type="button"
-            onClick={() => setConnectMessage("The Mnema connection flow isn’t configured yet.")}
+            href="/workspace/connected"
           >
             Connect to Mnema
-          </button>
-          <p className={`mnema-connect-status ${connectMessage ? "is-visible" : ""}`} role="status" aria-live="polite">
-            {connectMessage}
-          </p>
+          </a>
         </div>
       </section>
     </main>

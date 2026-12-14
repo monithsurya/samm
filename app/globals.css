@@ -234,11 +234,10 @@ button { color: inherit; font: inherit; }
 .mnema-logo-chip-mark img { display: block; width: 2.2rem; height: 2.2rem; object-fit: contain; }
 .mnema-connect-content h1 { margin: 0; color: #f5f5f3; font-size: clamp(2.6rem, 6vw, 3.5rem); font-weight: 500; letter-spacing: -.075em; line-height: 1; }
 .mnema-connect-content > p:not(.mnema-connect-status) { margin: 1.1rem 0 2rem; color: #b5b5b5; font-size: 1rem; line-height: 1.5; }
-.mnema-connect-button { min-height: 3.15rem; border: 1px solid rgba(255,255,255,.16); border-radius: 7px; padding: 0 1.5rem; background: #272727; color: #f5f5f3; font-size: .92rem; font-weight: 600; cursor: pointer; transition: background .2s ease, border-color .2s ease, transform .2s ease; }
+.mnema-connect-button { display: inline-flex; min-height: 3.15rem; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.16); border-radius: 7px; padding: 0 1.5rem; background: #272727; color: #f5f5f3; font-size: .92rem; font-weight: 600; transition: background .2s ease, border-color .2s ease, transform .2s ease; }
 .mnema-connect-button:hover { transform: translateY(-1px); border-color: rgba(255,255,255,.32); background: #333; }
 .mnema-connect-button:focus-visible, .mnema-back-button:focus-visible { outline: 2px solid #f5f5f3; outline-offset: 3px; }
-.mnema-connect-status { min-height: 1.4rem; margin: 1rem 0 0; color: #aaa; font-size: .78rem; }
-.mnema-connect-status:not(.is-visible) { visibility: hidden; }
+.mnema-connected-blank { min-height: 100svh; background: #000; }
 
 @media (max-width: 600px) {
   .mnema-connect-shell { padding: .75rem; }
