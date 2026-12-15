@@ -1,4 +1,4 @@
-import Ajv, { type AnySchema, type ValidateFunction } from 'ajv';
+import { default as Ajv, type AnySchema, type ValidateFunction } from 'ajv';
 import addFormats from 'ajv-formats';
 
 const MNEMA_MCP_URL = 'https://api.theboringpeople.in/mcp';
@@ -112,7 +112,7 @@ function validationFunction(schema: JsonSchema): ValidateFunction {
     strictTypes: false,
     validateSchema: true,
   });
-  addFormats(validator);
+  addFormats.default(validator);
   const compiled = validator.compile(schema as unknown as AnySchema);
   validatorCache.set(schema, compiled);
   return compiled;
