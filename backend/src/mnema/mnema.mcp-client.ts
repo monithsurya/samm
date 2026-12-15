@@ -465,5 +465,3 @@ export class MnemaMcpClient {
     return envelope.result as T;
   }
 }
-
-export { validateJsonSchema };
