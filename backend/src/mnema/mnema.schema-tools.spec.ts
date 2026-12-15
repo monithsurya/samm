@@ -9,6 +9,40 @@ import {
 import { MnemaMcpError, type JsonSchema, type MnemaMcpTool } from './mnema.mcp-client.ts';
 
 describe('Mnema schema-driven normalization', () => {
+  it('unwraps nullable anyOf array branches before finding project records', () => {
+    const schema = {
+      type: 'object',
+      properties: {
+        projects: {
+          anyOf: [
+            {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  id: { type: 'string' },
+                  name: { type: 'string' },
+                  slug: { type: 'string' },
+                },
+                required: ['id', 'name'],
+              },
+            },
+            { type: 'null' },
+          ],
+        },
+      },
+    } as JsonSchema;
+    const records = recordsOfKind({ projects: [{ id: 'p-1', name: 'Y', slug: 'y' }] }, schema, 'project');
+    assert.equal(records.length, 1);
+    assert.equal(scalarString(records[0].value, records[0].schema, 'name'), 'Y');
+    assert.doesNotThrow(() => recordsOfKind({ projects: null }, schema, 'project'));
+  });
+
+  it('treats arrays without items as valid but does not infer record fields', () => {
+    const schema = { type: 'object', properties: { docs: { type: 'array' } } } as JsonSchema;
+    assert.deepEqual(recordsOfKind({ docs: [{ id: 'd-1', title: 'Y' }] }, schema, 'document'), []);
+  });
+
   it('extracts records only through fields declared in the returned JSON schema', () => {
     const schema = {
       type: 'object',

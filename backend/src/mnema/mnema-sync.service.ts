@@ -71,7 +71,12 @@ export class MnemaSyncService {
     try {
       const discovered = await this.client.listTools();
       const tools = requiredTools(discovered);
-      const projectPages = await this.listStructuredPages(tools.listProjects, {});
+      const contractNames = ['list_projects', 'get_project', 'list_docs', 'get_doc'];
+      for (const optional of ['list_folders', 'list_doc_versions']) {
+        if (discovered.some((tool) => tool.name === optional)) contractNames.push(optional);
+      }
+      this.client.preflightToolContracts(discovered, contractNames);
+      const projectPages = await this.listStructuredPages(tools.listProjects, {}, 'projects');
       const projectRecords = projectPages.flatMap((page) =>
         recordsOfKind(page.data, page.schema, 'project'),
       );
@@ -80,6 +85,7 @@ export class MnemaSyncService {
       const projectDetails = await this.callOne(
         tools.getProject,
         argumentForExternalId(tools.getProject, projectId, 'project'),
+        'project_verification',
       );
       const detailRecords = recordsOfKind(projectDetails.data, projectDetails.schema, 'project');
       const verifiedProject = detailRecords.find((record) => recordId(record, 'project') === projectId);
@@ -165,6 +171,7 @@ export class MnemaSyncService {
           const documentResult = await this.callOne(
             tools.getDoc,
             argumentForExternalId(tools.getDoc, externalId, 'document'),
+            'document',
           );
           const document = findMatchingRecord(documentResult, 'document', externalId);
           const title = scalarString(document.value, document.schema, 'title')
@@ -245,12 +252,34 @@ export class MnemaSyncService {
     }
   }
 
-  private async callOne(tool: MnemaMcpTool, args: Record<string, unknown>): Promise<StructuredPage> {
+  private async callOne(tool: MnemaMcpTool, args: Record<string, unknown>, stage = 'pipeline'): Promise<StructuredPage> {
     if (!tool.outputSchema) throw new MnemaMcpError('output_schema_missing');
-    const result = await this.client.callTool(tool, args);
+    let result: Record<string, unknown>;
+    try {
+      result = await this.client.callTool(tool, args);
+    } catch (error) {
+      if (error instanceof MnemaMcpError) {
+        const diagnostic = error.diagnostic ?? {
+          tool: tool.name,
+          schema: 'transport' as const,
+          schemaPath: '#',
+          keyword: 'transport',
+          category: error.category,
+        };
+        throw new MnemaMcpError(error.category, error.status, { ...diagnostic, stage });
+      }
+      throw error;
+    }
     const data = result.structuredContent;
     if (typeof data !== 'object' || data === null || Array.isArray(data)) {
-      throw new MnemaMcpError('structured_content_missing');
+      throw new MnemaMcpError('structured_content_missing', undefined, {
+        tool: tool.name,
+        schema: 'outputSchema',
+        schemaPath: '#',
+        keyword: 'structuredContent',
+        category: 'structured_content_missing',
+        stage,
+      });
     }
     return { data: data as Record<string, unknown>, schema: tool.outputSchema };
   }
@@ -258,8 +287,9 @@ export class MnemaSyncService {
   private async listStructuredPages(
     tool: MnemaMcpTool,
     baseArgs: Record<string, unknown>,
+    stage: string,
   ): Promise<StructuredPage[]> {
-    return this.pages(tool, baseArgs);
+    return this.pages(tool, baseArgs, stage);
   }
 
   private async listDocuments(
@@ -283,31 +313,32 @@ export class MnemaSyncService {
       tool.inputSchema.required?.includes(key) && /path/i.test(`${key} ${propertySchema.description ?? ''}`),
     );
     if (supportsProject && !requiredFolder && !requiredPath) {
-      return this.pages(tool, projectScopedArgs(tool, projectId, folderIds));
+      return this.pages(tool, projectScopedArgs(tool, projectId, folderIds), 'documents');
     }
     if (requiredPath || (!supportsProject && !supportsFolder && supportsPath)) {
       if (paths.length === 0) throw new MnemaMcpError('project_scope_unsupported');
       const pages: StructuredPage[] = [];
       for (const path of paths) {
-        pages.push(...await this.pages(tool, projectScopedArgs(tool, projectId, folderIds, [path])));
+        pages.push(...await this.pages(tool, projectScopedArgs(tool, projectId, folderIds, [path]), 'documents'));
       }
       return pages;
     }
     if (folderIds.length === 0) throw new MnemaMcpError('project_scope_unsupported');
     const results: StructuredPage[] = [];
     for (const folderId of folderIds) {
-      results.push(...await this.pages(tool, projectScopedArgs(tool, projectId, [folderId])));
+      results.push(...await this.pages(tool, projectScopedArgs(tool, projectId, [folderId]), 'documents'));
     }
     return results;
   }
 
   private async listVersions(tool: MnemaMcpTool, documentId: string): Promise<StructuredPage[]> {
-    return this.pages(tool, argumentForExternalId(tool, documentId, 'document'));
+    return this.pages(tool, argumentForExternalId(tool, documentId, 'document'), 'versions');
   }
 
   private async pages(
     tool: MnemaMcpTool,
     baseArgs: Record<string, unknown>,
+    stage: string,
   ): Promise<StructuredPage[]> {
     if (!tool.outputSchema) throw new MnemaMcpError('output_schema_missing');
     const inputProperties = tool.inputSchema.properties ?? {};
@@ -327,7 +358,7 @@ export class MnemaSyncService {
         if (!cursorArgument) throw new MnemaMcpError('pagination_unsupported');
         args[cursorArgument] = cursor;
       }
-      const page = await this.callOne(tool, args);
+      const page = await this.callOne(tool, args, stage);
       output.push(page);
       const next = nextCursorField ? page.data[nextCursorField] : undefined;
       if (next === undefined || next === null || next === '') return output;
@@ -363,6 +394,9 @@ export class MnemaSyncService {
   }
 
   private async recordFailure(runKey: string, stage: string, externalId: string | undefined, kind: string): Promise<void> {
+    const safeStage = stage.replace(/[^a-zA-Z0-9_.-]/g, '_').slice(0, 80);
+    const safeKind = kind.replace(/[^a-zA-Z0-9_.=|:$~#\/\[\]-]/g, '_').slice(0, 700);
+    console.log(`Mnema sync failure: stage=${safeStage} ${safeKind}`);
     await this.prisma.mnemaSyncFailure.create({
       data: { runKey, stage, externalId: externalId ?? null, category: kind },
     });
@@ -449,7 +483,12 @@ function isUniqueConflict(error: unknown): boolean {
 }
 
 function category(error: unknown): string {
-  if (error instanceof MnemaMcpError) return error.category;
+  if (error instanceof MnemaMcpError) {
+    const diagnostic = error.diagnostic;
+    if (!diagnostic) return error.category;
+    const safe = (value: string) => value.replace(/[^a-zA-Z0-9_.$~#\/:\[\]-]/g, '_').slice(0, 240);
+    return `${error.category}|tool=${safe(diagnostic.tool)}|stage=${safe(diagnostic.stage ?? 'pipeline')}|schema=${safe(diagnostic.schema)}|pointer=${safe(diagnostic.schemaPath)}|keyword=${safe(diagnostic.keyword)}`;
+  }
   if (typeof error === 'object' && error !== null && 'kind' in error && typeof error.kind === 'string') {
     return error.kind;
   }

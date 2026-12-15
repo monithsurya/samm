@@ -57,7 +57,7 @@ describe('MnemaMcpClient', () => {
     });
 
     await assert.rejects(client.callTool(tool, {}), (error: unknown) =>
-      error instanceof MnemaMcpError && error.category === 'schema_validation');
+      error instanceof MnemaMcpError && error.category.startsWith('schema_validation:list_docs:inputSchema:required:'));
     assert.equal(requestCount, 0);
     await client.callTool(tool, { project_id: 'mnema-project-id' });
     assert.equal(requestCount, 1);
@@ -95,7 +95,7 @@ describe('MnemaMcpClient', () => {
       })),
     });
     await assert.rejects(badClient.callTool(tool, {}), (error: unknown) =>
-      error instanceof MnemaMcpError && error.category === 'schema_validation');
+      error instanceof MnemaMcpError && error.category.startsWith('schema_validation:read:outputSchema:type:'));
   });
 
   it('inspects project tool schemas with exactly one tools/list request and does not follow the cursor', async () => {
@@ -141,7 +141,7 @@ describe('MnemaMcpClient', () => {
       fetchImpl: async () => new Response(JSON.stringify(responses[index++])),
     });
 
-    for (const expected of ['jsonrpc_-32602', 'tool_execution_error', 'tool_result_error']) {
+    for (const expected of ['jsonrpc_-32602', 'tool_execution_error:get_doc', 'tool_result_error:get_doc']) {
       await assert.rejects(client.callTool(tool, {}), (error: unknown) => {
         assert.ok(error instanceof MnemaMcpError);
         assert.equal(error.category, expected);

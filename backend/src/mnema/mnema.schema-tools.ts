@@ -68,7 +68,8 @@ export function fieldValue(
   semantic: string,
   options: { allowPlainId?: boolean } = {},
 ): unknown {
-  const key = findProperty(schema, semantic, options);
+  const effective = effectiveSchema(record, schema, schema);
+  const key = findProperty(effective, semantic, options);
   return key === undefined ? undefined : record[key];
 }
 
@@ -80,11 +81,16 @@ export function recordsOfKind(
   const records: SchemaRecord[] = [];
   const seen = new WeakSet<object>();
 
-  const visit = (value: unknown, nodeSchema: JsonSchema, parentFolderId?: string, path = ''): void => {
+  const visit = (value: unknown, nodeSchema: JsonSchema, parentFolderId?: string, path = '', rootSchema = schema): void => {
+    nodeSchema = effectiveSchema(value, nodeSchema, rootSchema);
     if (Array.isArray(value)) {
-      const itemSchema = nodeSchema.items;
-      if (!itemSchema) throw new MnemaMcpError('missing_item_schema');
-      for (const item of value) visit(item, itemSchema, parentFolderId, path);
+      for (const [index, item] of value.entries()) {
+        const itemSchema = Array.isArray(nodeSchema.items)
+          ? nodeSchema.items[index] ?? nodeSchema.additionalItems ?? {}
+          : nodeSchema.items ?? {};
+        if (itemSchema === false) continue;
+        visit(item, itemSchema === true ? {} : itemSchema as JsonSchema, parentFolderId, `${path}[${index}]`, rootSchema);
+      }
       return;
     }
     if (typeof value !== 'object' || value === null) return;
@@ -101,7 +107,7 @@ export function recordsOfKind(
       ? resolveFolderId(objectValue, nodeSchema) ?? parentFolderId
       : parentFolderId;
     for (const [key, propertySchema] of Object.entries(nodeSchema.properties ?? {})) {
-      visit(objectValue[key], propertySchema, currentFolderId, `${path}.${key}`);
+      visit(objectValue[key], propertySchema, currentFolderId, `${path}.${key}`, rootSchema);
     }
   };
 
@@ -110,9 +116,15 @@ export function recordsOfKind(
 }
 
 export function hasNonEmptyObjectArray(data: unknown, schema: JsonSchema): boolean {
+  schema = effectiveSchema(data, schema, schema);
   if (Array.isArray(data)) {
     if (data.some((item) => typeof item === 'object' && item !== null)) return true;
-    return data.some((item) => hasNonEmptyObjectArray(item, schema.items ?? {}));
+    return data.some((item, index) => {
+      const itemSchema = Array.isArray(schema.items)
+        ? schema.items[index] ?? schema.additionalItems ?? {}
+        : schema.items ?? {};
+      return itemSchema !== false && hasNonEmptyObjectArray(item, itemSchema === true ? {} : itemSchema as JsonSchema);
+    });
   }
   if (typeof data !== 'object' || data === null || Array.isArray(data)) return false;
   const record = data as Record<string, unknown>;
@@ -126,6 +138,7 @@ export function hasNonEmptyArrayMatching(
   schema: JsonSchema,
   pattern: RegExp,
 ): boolean {
+  schema = effectiveSchema(data, schema, schema);
   if (Array.isArray(data)) return data.length > 0;
   if (typeof data !== 'object' || data === null) return false;
   const record = data as Record<string, unknown>;
@@ -134,6 +147,73 @@ export function hasNonEmptyArrayMatching(
     return (pattern.test(key) && Array.isArray(value) && value.length > 0)
       || hasNonEmptyArrayMatching(value, propertySchema, pattern);
   });
+}
+
+function effectiveSchema(value: unknown, schema: JsonSchema, root: JsonSchema, seen = new Set<string>()): JsonSchema {
+  let resolved = schema;
+  if (typeof schema.$ref === 'string' && schema.$ref.startsWith('#/') && !seen.has(schema.$ref)) {
+    const reference = schema.$ref;
+    seen.add(reference);
+    let target: unknown = root;
+    for (const segment of reference.slice(2).split('/')) {
+      const key = segment.replace(/~1/g, '/').replace(/~0/g, '~');
+      target = typeof target === 'object' && target !== null ? (target as Record<string, unknown>)[key] : undefined;
+    }
+    if (typeof target === 'object' && target !== null && !Array.isArray(target)) {
+      resolved = { ...(target as JsonSchema), ...schema };
+      delete resolved.$ref;
+      resolved = effectiveSchema(value, resolved, root, seen);
+    }
+  }
+
+  const base: JsonSchema = {
+    ...resolved,
+    ...(resolved.properties ? { properties: { ...resolved.properties } } : {}),
+  };
+  delete base.anyOf;
+  delete base.oneOf;
+  delete base.allOf;
+  delete base.not;
+  const branches = [
+    ...(Array.isArray(resolved.anyOf) ? resolved.anyOf : []),
+    ...(Array.isArray(resolved.oneOf) ? resolved.oneOf : []),
+    ...(Array.isArray(resolved.allOf) ? resolved.allOf : []),
+  ];
+  for (const branch of branches) {
+    if (!schemaShapeMatches(value, branch)) continue;
+    const effectiveBranch = effectiveSchema(value, branch, root, new Set(seen));
+    base.properties = { ...(base.properties ?? {}), ...(effectiveBranch.properties ?? {}) };
+    if (effectiveBranch.items !== undefined) base.items = effectiveBranch.items;
+    if (effectiveBranch.additionalItems !== undefined) base.additionalItems = effectiveBranch.additionalItems;
+    if (effectiveBranch.required) base.required = [...new Set([...(base.required ?? []), ...effectiveBranch.required])];
+    if (base.type === undefined && effectiveBranch.type !== undefined) base.type = effectiveBranch.type;
+  }
+  if (typeof value === 'object' && value !== null && !Array.isArray(value) && base.properties) {
+    const record = value as Record<string, unknown>;
+    for (const [key, propertySchema] of Object.entries(base.properties)) {
+      if (typeof propertySchema === 'object' && propertySchema !== null && key in record) {
+        base.properties[key] = effectiveSchema(record[key], propertySchema, root, new Set(seen));
+      }
+    }
+  }
+  return base;
+}
+
+function schemaShapeMatches(value: unknown, schema: JsonSchema): boolean {
+  const types = schema.type === undefined ? [] : Array.isArray(schema.type) ? schema.type : [schema.type];
+  if (types.length > 0) {
+    return types.some((type) => type === 'null' ? value === null
+      : type === 'array' ? Array.isArray(value)
+        : type === 'object' ? typeof value === 'object' && value !== null && !Array.isArray(value)
+          : type === 'string' ? typeof value === 'string'
+            : type === 'boolean' ? typeof value === 'boolean'
+              : type === 'number' ? typeof value === 'number'
+                : type === 'integer' ? typeof value === 'number' && Number.isInteger(value)
+                  : false);
+  }
+  if (schema.properties || schema.required) return typeof value === 'object' && value !== null && !Array.isArray(value);
+  if (schema.items !== undefined) return Array.isArray(value);
+  return true;
 }
 
 function isRecordSchema(schema: JsonSchema, kind: EntityKind, path: string): boolean {

@@ -75,6 +75,12 @@ importers:
       '@prisma/client':
         specifier: '7'
         version: 7.10.1(prisma@7.10.1(@types/node@24.19.5)(@types/react-dom@19.1.5(@types/react@19.1.6))(@types/react@19.1.6)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(typescript@6.0.3))(typescript@6.0.3)
+      ajv:
+        specifier: ^8.20.0
+        version: 8.20.0
+      ajv-formats:
+        specifier: ^3.0.1
+        version: 3.0.1(ajv@8.20.0)
       dotenv:
         specifier: ^18.0.10
         version: 18.0.10

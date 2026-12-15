@@ -19,6 +19,8 @@
     "test:mnema": "node --experimental-strip-types --test src/mnema/mnema.client.spec.ts src/mnema/mnema.mcp-client.spec.ts src/mnema/mnema.mcp-client.schema.spec.ts src/mnema/mnema.schema-tools.spec.ts src/mnema/mnema.persistence.spec.ts src/mnema/mnema.startup-verification.spec.ts src/mnema/mnema-sync-startup.spec.ts src/mnema/mnema-tool-discovery-startup.spec.ts"
   },
   "dependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "@nestjs/common": "^12.0.1",
     "@nestjs/core": "^12.0.1",
     "@nestjs/platform-express": "^12.0.1",
