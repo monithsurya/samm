@@ -1,18 +1,45 @@
-# Y — Landing Page
+# Y — Organizational Change Intelligence
 
-Interactive concept landing page. Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4, Three.js, Motion and Geist. No backend.
+Y contains a Next.js frontend and a separate NestJS backend in one pnpm workspace.
 
-## Run locally
+## Run the frontend
+
 ```bash
-corepack enable          # or: npm i -g pnpm@9
 pnpm install
-pnpm dev                 # http://localhost:3000
-pnpm build               # static export to ./out
-pnpm start               # serve ./out
+pnpm dev
+```
+
+The frontend runs at <http://localhost:3000>.
+
+## Run the backend
+
+In another terminal:
+
+```bash
+pnpm --filter @y/backend start:dev
+```
+
+The backend runs at <http://localhost:3001>. Its health endpoint is `GET /health`:
+
+```bash
+curl http://localhost:3001/health
+```
+
+Expected response: `{"status":"ok"}`.
+
+## Build
+
+```bash
+pnpm build
+pnpm --filter @y/backend build
 ```
 
 ## Structure
-- `app/` — layout, page and global styles
-- `components/gallery-corridor.tsx` — interactive Three.js corridor adapted to Y's content
-- `components/dependency-graph.tsx` — original static React Flow concept map
-- `public/y-logo.svg` — Y mark
+
+- `app/` — Next.js App Router pages and global styles
+- `components/` — reusable frontend components
+- `lib/` — frontend utilities
+- `backend/src/main.ts` — NestJS entry point, defaults to port 3001
+- `backend/src/app.module.ts` — backend root module
+- `backend/src/health/` — health-check module and controller
+- `pnpm-workspace.yaml` — includes the frontend and backend packages

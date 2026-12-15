@@ -3,5 +3,7 @@ packages:
   - backend
 
 allowBuilds:
+  '@prisma/engines': true
   '@tailwindcss/oxide': true
+  prisma: true
   sharp: false
