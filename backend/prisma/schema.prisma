@@ -103,3 +103,81 @@ model MnemaSyncFailure {
   @@index([runKey, stage])
   @@index([externalId])
 }
+
+model GitHubAccount {
+  id          String              @id @default(cuid())
+  externalId  BigInt              @unique
+  login       String
+  accountType String
+  htmlUrl     String?
+  installations GitHubInstallation[]
+  repositories  GitHubRepository[]
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@index([login])
+}
+
+model GitHubInstallation {
+  id                               String                        @id @default(cuid())
+  externalId                       BigInt                        @unique
+  accountId                        String
+  repositorySelection              String
+  permissions                      Json
+  suspendedAt                      DateTime?
+  uninstalledAt                    DateTime?
+  remoteCreatedAt                  DateTime?
+  remoteUpdatedAt                  DateTime?
+  discoveredAt                     DateTime                      @default(now())
+  lastRepositorySyncAt             DateTime?
+  lastRepositorySyncStatus         String?
+  lastRepositorySyncErrorCategory  String?
+  account                          GitHubAccount                 @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  repositories                     GitHubInstallationRepository[]
+  createdAt                        DateTime                      @default(now())
+  updatedAt                        DateTime                      @updatedAt
+
+  @@index([accountId])
+  @@index([lastRepositorySyncStatus, lastRepositorySyncAt])
+  @@index([uninstalledAt])
+}
+
+model GitHubRepository {
+  id              String                        @id @default(cuid())
+  externalId      BigInt                        @unique
+  ownerAccountId  String
+  name            String
+  fullName        String                        @unique
+  description     String?                       @db.Text
+  visibility      String?
+  isPrivate       Boolean
+  defaultBranch   String?
+  primaryLanguage String?
+  htmlUrl         String
+  archived        Boolean                       @default(false)
+  disabled        Boolean                       @default(false)
+  remoteCreatedAt DateTime?
+  remoteUpdatedAt DateTime?
+  pushedAt        DateTime?
+  discoveredAt    DateTime                      @default(now())
+  owner           GitHubAccount                 @relation(fields: [ownerAccountId], references: [id], onDelete: Restrict)
+  installations   GitHubInstallationRepository[]
+  createdAt       DateTime                      @default(now())
+  updatedAt       DateTime                      @updatedAt
+
+  @@index([ownerAccountId, name])
+  @@index([visibility])
+  @@index([pushedAt])
+}
+
+model GitHubInstallationRepository {
+  installationId   String
+  repositoryId     String
+  lastDiscoveredAt DateTime          @default(now())
+  removedAt        DateTime?
+  installation     GitHubInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  repository       GitHubRepository   @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@id([installationId, repositoryId])
+  @@index([repositoryId, removedAt])
+}

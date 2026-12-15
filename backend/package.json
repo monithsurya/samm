@@ -16,16 +16,19 @@
     "db:migrate:deploy": "prisma migrate deploy",
     "db:generate": "prisma generate",
     "lint": "oxlint --type-aware src/",
-    "test:mnema": "node --experimental-strip-types --test src/mnema/mnema.client.spec.ts src/mnema/mnema.mcp-client.spec.ts src/mnema/mnema.mcp-client.schema.spec.ts src/mnema/mnema.schema-tools.spec.ts src/mnema/mnema.persistence.spec.ts src/mnema/mnema.startup-verification.spec.ts src/mnema/mnema-sync-startup.spec.ts src/mnema/mnema-tool-discovery-startup.spec.ts"
+    "test:mnema": "node --experimental-strip-types --test src/mnema/mnema.client.spec.ts src/mnema/mnema.mcp-client.spec.ts src/mnema/mnema.mcp-client.schema.spec.ts src/mnema/mnema.schema-tools.spec.ts src/mnema/mnema.persistence.spec.ts src/mnema/mnema.startup-verification.spec.ts src/mnema/mnema-sync-startup.spec.ts src/mnema/mnema-tool-discovery-startup.spec.ts",
+    "test:github": "node --experimental-strip-types --test src/github/github.config.spec.ts src/github/github.admin.guard.spec.ts src/github/github.normalizer.spec.ts src/github/github.api-client.spec.ts src/github/github.persistence.spec.ts src/github/github.discovery.service.spec.ts"
   },
   "dependencies": {
-    "ajv": "^8.20.0",
-    "ajv-formats": "^3.0.1",
     "@nestjs/common": "^12.0.1",
     "@nestjs/core": "^12.0.1",
     "@nestjs/platform-express": "^12.0.1",
+    "@octokit/auth-app": "8.3.1",
+    "@octokit/rest": "22.0.1",
     "@prisma/adapter-pg": "7",
     "@prisma/client": "7",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "dotenv": "^18.0.10",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
