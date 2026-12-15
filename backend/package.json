@@ -15,7 +15,7 @@
     "start:prod": "node dist/main.js",
     "db:generate": "prisma generate",
     "lint": "oxlint --type-aware src/",
-    "test:mnema": "node --experimental-strip-types --test src/mnema/mnema.client.spec.ts"
+    "test:mnema": "node --experimental-strip-types --test src/mnema/mnema.client.spec.ts src/mnema/mnema.startup-verification.spec.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

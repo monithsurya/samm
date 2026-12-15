@@ -5,7 +5,7 @@ import { MnemaHttpClient } from './mnema.client.js';
 export class MnemaService {
   constructor(private readonly client: MnemaHttpClient) {}
 
-  getMe(): Promise<unknown> {
-    return this.client.getMe();
+  getMe(options: { maxAttempts?: number } = {}): Promise<unknown> {
+    return this.client.getMe(options);
   }
 }

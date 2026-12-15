@@ -93,7 +93,7 @@ export class MnemaHttpClient {
   }
 
   /** Returns the identity payload as opaque JSON; no undocumented fields are assumed. */
-  async getMe(): Promise<unknown> {
+  async getMe(options: { maxAttempts?: number } = {}): Promise<unknown> {
     const apiKey = process.env['MNEMA_API_KEY']?.trim();
     if (!apiKey) {
       throw new MnemaApiError(
@@ -102,11 +102,22 @@ export class MnemaHttpClient {
       );
     }
 
-    return this.getJson(`${MNEMA_API_BASE_URL}${IDENTITY_PATH}`, apiKey);
+    const maxAttempts = Math.max(
+      1,
+      Math.min(
+        Math.floor(options.maxAttempts ?? this.maxAttempts),
+        this.maxAttempts,
+      ),
+    );
+    return this.getJson(`${MNEMA_API_BASE_URL}${IDENTITY_PATH}`, apiKey, maxAttempts);
   }
 
-  private async getJson(url: string, apiKey: string): Promise<unknown> {
-    for (let attempt = 1; attempt <= this.maxAttempts; attempt += 1) {
+  private async getJson(
+    url: string,
+    apiKey: string,
+    maxAttempts: number,
+  ): Promise<unknown> {
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
       let response: Response;
 
       try {
@@ -125,7 +136,7 @@ export class MnemaHttpClient {
           throw new MnemaApiError('timeout', 'Mnema request timed out.');
         }
 
-        if (isNetworkError(error) && attempt < this.maxAttempts) {
+        if (isNetworkError(error) && attempt < maxAttempts) {
           await this.sleep(this.backoffDelay(attempt));
           continue;
         }
@@ -161,7 +172,7 @@ export class MnemaHttpClient {
         const retryable =
           isRateLimited || RETRYABLE_SERVER_STATUSES.has(response.status);
 
-        if (retryable && attempt < this.maxAttempts) {
+        if (retryable && attempt < maxAttempts) {
           const delay = retryAfterMs ?? this.backoffDelay(attempt);
           // If the server asks us to wait longer than our bounded retry window,
           // stop instead of retrying earlier than requested.

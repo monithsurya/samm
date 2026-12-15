@@ -156,6 +156,24 @@ describe('MnemaHttpClient.getMe', () => {
     assert.deepEqual(delays, [250, 500]);
   });
 
+  it('makes exactly one HTTP attempt when maxAttempts is one', async () => {
+    process.env['MNEMA_API_KEY'] = 'test-only-key';
+    let requestCount = 0;
+    const client = new MnemaHttpClient({
+      fetchImpl: async () => {
+        requestCount += 1;
+        return new Response(null, { status: 503 });
+      },
+    });
+
+    await assert.rejects(client.getMe({ maxAttempts: 1 }), (error: unknown) => {
+      assert.ok(error instanceof MnemaApiError);
+      assert.equal(error.kind, 'server_error');
+      return true;
+    });
+    assert.equal(requestCount, 1);
+  });
+
   it('reports timeouts distinctly and does not retry them', async () => {
     process.env['MNEMA_API_KEY'] = 'test-only-key';
     let requestCount = 0;
