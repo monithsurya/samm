@@ -37,6 +37,15 @@ export interface MnemaMcpTool {
   outputSchema?: JsonSchema;
 }
 
+export interface MnemaToolSchemaInspection {
+  tools: Array<{
+    name: 'list_projects' | 'get_project';
+    inputSchema: JsonSchema;
+    outputSchema?: JsonSchema;
+  }>;
+  nextCursorExists: boolean;
+}
+
 interface MnemaMcpEnvelope<T> {
   jsonrpc?: string;
   id?: string | number;
@@ -200,6 +209,39 @@ export class MnemaMcpClient {
     }
 
     throw new MnemaMcpError('tool_list_page_limit');
+  }
+
+  /** Makes exactly one tools/list request and does not follow a returned cursor. */
+  async inspectProjectToolSchemasOnce(): Promise<MnemaToolSchemaInspection> {
+    const result = await this.request<{ tools?: unknown; nextCursor?: unknown }>(
+      'tools/list',
+      {},
+    );
+    if (!Array.isArray(result.tools)) throw new MnemaMcpError('invalid_tool_list');
+
+    const names = new Set(['list_projects', 'get_project']);
+    const tools: MnemaToolSchemaInspection['tools'] = [];
+    for (const candidate of result.tools) {
+      if (!isObject(candidate) || typeof candidate.name !== 'string' || !names.has(candidate.name)) continue;
+      if (!isObject(candidate.inputSchema) || candidate.inputSchema.type !== 'object') {
+        throw new MnemaMcpError('invalid_tool_definition');
+      }
+      if (candidate.outputSchema !== undefined && candidate.outputSchema !== null && !isObject(candidate.outputSchema)) {
+        throw new MnemaMcpError('invalid_tool_definition');
+      }
+      tools.push({
+        name: candidate.name as 'list_projects' | 'get_project',
+        inputSchema: candidate.inputSchema as unknown as JsonSchema,
+        ...(candidate.outputSchema !== undefined && candidate.outputSchema !== null
+          ? { outputSchema: candidate.outputSchema as unknown as JsonSchema }
+          : {}),
+      });
+    }
+
+    return {
+      tools,
+      nextCursorExists: Object.prototype.hasOwnProperty.call(result, 'nextCursor'),
+    };
   }
 
   async callTool(

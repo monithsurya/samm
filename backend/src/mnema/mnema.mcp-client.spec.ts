@@ -98,6 +98,36 @@ describe('MnemaMcpClient', () => {
       error instanceof MnemaMcpError && error.category === 'schema_validation');
   });
 
+  it('inspects project tool schemas with exactly one tools/list request and does not follow the cursor', async () => {
+    process.env['MNEMA_API_KEY'] = 'test-only-key';
+    let requestCount = 0;
+    let requestBody: Record<string, unknown> | undefined;
+    const client = new MnemaMcpClient({
+      fetchImpl: async (_url, init) => {
+        requestCount += 1;
+        requestBody = JSON.parse(String(init?.body)) as Record<string, unknown>;
+        return new Response(JSON.stringify({
+          jsonrpc: '2.0', id: 1,
+          result: {
+            tools: [
+              { name: 'list_projects', inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
+              { name: 'get_project', inputSchema: { type: 'object' } },
+              { name: 'get_doc', inputSchema: { type: 'object' } },
+            ],
+            nextCursor: 'not-followed',
+          },
+        }));
+      },
+    });
+
+    const result = await client.inspectProjectToolSchemasOnce();
+    assert.equal(requestCount, 1);
+    assert.deepEqual(requestBody, { jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} });
+    assert.deepEqual(result.tools.map((tool) => tool.name), ['list_projects', 'get_project']);
+    assert.equal(result.tools[1].outputSchema, undefined);
+    assert.equal(result.nextCursorExists, true);
+  });
+
   it('handles JSON-RPC errors and tool execution errors without exposing response text', async () => {
     process.env['MNEMA_API_KEY'] = 'test-only-key';
     const tool: MnemaMcpTool = { name: 'get_doc', inputSchema: { type: 'object' } };
