@@ -12,10 +12,11 @@
     "start": "prisma generate && nest start",
     "start:dev": "prisma generate && nest start --watch",
     "start:debug": "prisma generate && nest start --debug --watch",
-    "start:prod": "node dist/main.js",
+    "start:prod": "prisma migrate deploy && node dist/main.js",
+    "db:migrate:deploy": "prisma migrate deploy",
     "db:generate": "prisma generate",
     "lint": "oxlint --type-aware src/",
-    "test:mnema": "node --experimental-strip-types --test src/mnema/mnema.client.spec.ts src/mnema/mnema.startup-verification.spec.ts"
+    "test:mnema": "node --experimental-strip-types --test src/mnema/mnema.client.spec.ts src/mnema/mnema.mcp-client.spec.ts src/mnema/mnema.schema-tools.spec.ts src/mnema/mnema.persistence.spec.ts src/mnema/mnema.startup-verification.spec.ts src/mnema/mnema-sync-startup.spec.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

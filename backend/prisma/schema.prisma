@@ -6,3 +6,100 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model MnemaProject {
+  id           String         @id @default(cuid())
+  externalId   String         @unique
+  name         String
+  repository   String?
+  metadata     Json
+  syncedAt     DateTime       @default(now())
+  folders      MnemaFolder[]
+  documents    MnemaDocument[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+}
+
+model MnemaFolder {
+  id                String         @id @default(cuid())
+  externalId        String
+  projectId         String
+  parentExternalId  String?
+  name              String
+  path              String?
+  metadata          Json
+  syncedAt          DateTime       @default(now())
+  project           MnemaProject   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  documents         MnemaDocument[]
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@unique([projectId, externalId])
+  @@index([projectId, parentExternalId])
+}
+
+model MnemaDocument {
+  id                String              @id @default(cuid())
+  externalId        String
+  projectId         String
+  folderId          String?
+  folderExternalId  String?
+  title             String
+  markdown          String              @db.Text
+  contentHash       String
+  sourceReference   String?
+  metadata          Json
+  remoteUpdatedAt  DateTime?
+  syncedAt          DateTime            @default(now())
+  project           MnemaProject        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  folder            MnemaFolder?        @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  versions          MnemaDocumentVersion[]
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@unique([projectId, externalId])
+  @@index([projectId, folderExternalId])
+}
+
+model MnemaDocumentVersion {
+  id              String        @id @default(cuid())
+  documentId      String
+  externalId      String?
+  fingerprint     String
+  label           String?
+  remoteCreatedAt DateTime?
+  contentHash     String?
+  markdown        String?       @db.Text
+  metadata        Json
+  document        MnemaDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  createdAt       DateTime      @default(now())
+
+  @@unique([documentId, fingerprint])
+  @@index([documentId, remoteCreatedAt])
+}
+
+model MnemaSyncRun {
+  id          String    @id @default(cuid())
+  runKey      String    @unique
+  status      String
+  projects    Int       @default(0)
+  folders     Int       @default(0)
+  documents   Int       @default(0)
+  versions    Int       @default(0)
+  failures    Int       @default(0)
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  summary     Json?
+}
+
+model MnemaSyncFailure {
+  id                String   @id @default(cuid())
+  runKey            String
+  stage             String
+  externalId        String?
+  category          String
+  createdAt         DateTime @default(now())
+
+  @@index([runKey, stage])
+  @@index([externalId])
+}
