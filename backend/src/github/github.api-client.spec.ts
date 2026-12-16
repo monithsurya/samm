@@ -63,7 +63,7 @@ describe('GitHub API client', () => {
     assert.deepEqual(result.map((item) => item.externalId), [12n, 13n]);
   });
 
-  it('uses the installation token client and extracts repository items from the paginated response', async () => {
+  it('uses the installation pagination result after refreshing an unauthorized token', async () => {
     let refreshCalls = 0;
     let requestCalls = 0;
     const endpoint = () => undefined;
@@ -77,7 +77,6 @@ describe('GitHub API client', () => {
       paginate: async (
         method: unknown,
         options: { per_page: number },
-        map: (response: { data: { repositories: unknown[] } }) => unknown[],
       ) => {
         assert.equal(method, endpoint);
         assert.deepEqual(options, { per_page: 100 });
@@ -85,7 +84,7 @@ describe('GitHub API client', () => {
         if (requestCalls === 1) {
           throw Object.assign(new Error('sensitive token-bearing message'), { status: 401 });
         }
-        return map({ data: { repositories: [repository] } });
+        return [repository];
       },
     };
 
