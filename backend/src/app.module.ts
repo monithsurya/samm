@@ -4,8 +4,9 @@ import { MnemaModule } from './mnema/mnema.module.js';
 import { MnemaSyncModule } from './mnema/mnema-sync.module.js';
 import { GitHubModule } from './github/github.module.js';
 import { GraphModule } from './graph/graph.module.js';
+import { ImpactModule } from './impact/impact.module.js';
 
 @Module({
-  imports: [HealthModule, MnemaModule, MnemaSyncModule, GitHubModule, GraphModule],
+  imports: [HealthModule, MnemaModule, MnemaSyncModule, GitHubModule, GraphModule, ImpactModule],
 })
 export class AppModule {}

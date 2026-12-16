@@ -122,6 +122,36 @@ enum GraphSourceHealthStatus {
   FAILED
 }
 
+enum ImpactChangeType {
+  MODIFY
+  REMOVE
+}
+
+enum ImpactAnalysisStatus {
+  RUNNING
+  COMPLETED
+  PARTIAL
+  FAILED
+}
+
+enum ImpactClassification {
+  DIRECT_DEPENDENCY
+  INDIRECT_DEPENDENCY
+  BREAKING_DEPENDENCY
+  CASCADE_CONTAINMENT
+  DOCUMENTATION_IMPACT
+  SPECIFICATION_ALIGNMENT
+  CANDIDATE_IMPACT
+  AMBIGUOUS_REVIEW
+}
+
+enum ImpactTriageBand {
+  HIGH
+  MEDIUM
+  LOW
+  REVIEW
+}
+
 model MnemaProject {
   id           String         @id @default(cuid())
   externalId   String         @unique
@@ -600,6 +630,8 @@ model GraphNode {
   project        MnemaProject?     @relation(fields: [projectId], references: [id], onDelete: Cascade)
   outgoingEdges  GraphEdge[]       @relation("GraphEdgeSource")
   incomingEdges  GraphEdge[]       @relation("GraphEdgeTarget")
+  impactAnalyses ImpactAnalysisRun[]
+  impactFindings ImpactFinding[]
 
   @@unique([id, scopeId])
   @@unique([scopeId, canonicalKey])
@@ -717,4 +749,75 @@ model GraphSyncWorkerLock {
   leaseOwner     String?
   leaseExpiresAt DateTime?
   updatedAt      DateTime  @updatedAt
+}
+
+model ImpactAnalysisRun {
+  id                    String               @id @default(cuid())
+  scopeId               String               @default("default")
+  rootNodeId            String
+  rootNodeCanonicalKey  String
+  rootNodeType          GraphNodeType
+  rootNodeDisplayName   String               @db.Text
+  rootNodeStatus        GraphRecordStatus
+  changeType            ImpactChangeType
+  rulesetVersion        String
+  status                ImpactAnalysisStatus @default(RUNNING)
+  maxDepth              Int
+  maxNodes              Int
+  directAffectedCount   Int                  @default(0)
+  indirectAffectedCount Int                  @default(0)
+  totalFindings         Int                  @default(0)
+  manualReviewCount     Int                  @default(0)
+  ambiguousCount        Int                  @default(0)
+  staleCount            Int                  @default(0)
+  truncated             Boolean              @default(false)
+  graphSnapshotInfo     Json
+  sourceCoverage        Json
+  summary               Json
+  errorCategory         String?
+  createdAt             DateTime             @default(now())
+  completedAt           DateTime?
+  rootNode              GraphNode            @relation(fields: [rootNodeId, scopeId], references: [id, scopeId], onDelete: Cascade)
+  findings              ImpactFinding[]
+
+  @@unique([id, scopeId])
+  @@index([scopeId, rootNodeId, createdAt])
+  @@index([scopeId, status, createdAt])
+}
+
+model ImpactFinding {
+  id                         String               @id @default(cuid())
+  analysisId                 String
+  scopeId                    String               @default("default")
+  affectedNodeId             String
+  affectedNodeCanonicalKey   String
+  affectedNodeType           GraphNodeType
+  affectedNodeSource         GraphSource
+  affectedNodeDisplayName    String               @db.Text
+  affectedNodeStatus         GraphRecordStatus
+  repositoryId               String?
+  projectId                  String?
+  isDirect                   Boolean
+  depth                      Int
+  classification             ImpactClassification
+  triageBand                 ImpactTriageBand
+  confidence                 Float
+  requiresManualReview       Boolean
+  hasAmbiguousEdge           Boolean              @default(false)
+  hasStaleNode               Boolean              @default(false)
+  relationshipPath           Json
+  alternatePathCount         Int                  @default(0)
+  alternatePaths             Json
+  explanations               Json
+  evidenceRefs               Json
+  sourceFreshness            Json
+  sortRank                   Int
+  createdAt                  DateTime             @default(now())
+  analysis                   ImpactAnalysisRun    @relation(fields: [analysisId, scopeId], references: [id, scopeId], onDelete: Cascade)
+  affectedNode               GraphNode            @relation(fields: [affectedNodeId, scopeId], references: [id, scopeId], onDelete: Cascade)
+
+  @@unique([analysisId, affectedNodeId])
+  @@index([analysisId, sortRank])
+  @@index([analysisId, isDirect, depth])
+  @@index([scopeId, affectedNodeId])
 }

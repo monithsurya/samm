@@ -109,3 +109,20 @@ Phase 4 projects persisted Mnema organizational knowledge (`MnemaProject`, `Mnem
 | `GET /graph/path` | Bounded shortest-path lookup (`fromNodeId`, `toNodeId`, `maxDepth` 1–5, `limit` 1–200). |
 
 - **Deployment & tests**: Applied automatically via `prisma migrate deploy` in `start:prod` (`20261216140000_unified_dependency_graph`). Offline fixture-based unit tests are listed under `pnpm --filter @y/backend test:graph`.
+
+## Deterministic impact analysis engine (Phase 5)
+
+Phase 5 calculates deterministic, policy-driven change impacts over the persisted Phase 4 graph (`ImpactAnalysisRun`, `ImpactFinding`) without calling GitHub, Mnema, or LLMs, and without mutating graph records.
+
+- **Policy & traversal**: Uses bounded breadth-first search (`maxDepth` default `3`, hard cap `5`; `maxNodes` default `200`, hard cap `500`) governed by versioned rules (`impact-policy-v1`) that specify propagation direction, semantic classification (`DIRECT_DEPENDENCY`, `INDIRECT_DEPENDENCY`, `BREAKING_DEPENDENCY`, `CASCADE_CONTAINMENT`, `DOCUMENTATION_IMPACT`, `SPECIFICATION_ALIGNMENT`, `CANDIDATE_IMPACT`, `AMBIGUOUS_REVIEW`), and cycle/sibling guards.
+- **Confidence & coverage**: Path confidence uses the conservative minimum edge confidence along the path. If GitHub or Mnema graph sources are unavailable, pending, failed, or stale, or traversal hits limits, the persisted run is marked `PARTIAL` with explicit `sourceCoverage` limitations.
+- **Protected endpoints** (all require `Authorization: Bearer <Y_GITHUB_ADMIN_TOKEN>` via `GitHubAdminGuard`):
+
+| Method and path | Purpose |
+| --- | --- |
+| `POST /impact/analyze` | Runs deterministic impact analysis for `{ nodeId, changeType: "MODIFY" \| "REMOVE", maxDepth?, maxNodes?, includeStale?, includeCandidateEdges? }` and persists the run and findings. |
+| `GET /impact/policy` | Returns the versioned `impact-policy-v1` propagation rules and confidence composition rule. |
+| `GET /impact/analyses/:analysisId` | Retrieves a persisted impact analysis run, summary counts, and source coverage. |
+| `GET /impact/analyses/:analysisId/findings` | Paginated findings (`isDirect`, `classification`, `triageBand`, `requiresManualReview`, `limit` 1–500, `cursor`) with relationship paths, alternate paths, and supporting evidence. |
+
+- **Deployment & tests**: Applied automatically via `prisma migrate deploy` in `start:prod` (`20261216150000_impact_analysis_engine`). Offline fixture-based unit tests are listed under `pnpm --filter @y/backend test:impact`.
