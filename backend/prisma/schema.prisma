@@ -162,6 +162,9 @@ model GitHubRepository {
   discoveredAt    DateTime                      @default(now())
   owner           GitHubAccount                 @relation(fields: [ownerAccountId], references: [id], onDelete: Restrict)
   installations   GitHubInstallationRepository[]
+  ingestion       GitHubRepositoryIngestion?
+  ingestionJobs   GitHubIngestionJob[]
+  sourceBlobs     GitHubSourceBlob[]
   createdAt       DateTime                      @default(now())
   updatedAt       DateTime                      @updatedAt
 
@@ -180,4 +183,111 @@ model GitHubInstallationRepository {
 
   @@id([installationId, repositoryId])
   @@index([repositoryId, removedAt])
+}
+
+model GitHubRepositoryIngestion {
+  repositoryId              String          @id
+  activeJobId               String?
+  defaultBranch             String?
+  lastSuccessfulCommitSha   String?
+  lastSuccessfulTreeSha     String?
+  lastSuccessfulAt          DateTime?
+  lastJobStatus             String?
+  lastErrorCategory         String?
+  createdAt                 DateTime        @default(now())
+  updatedAt                 DateTime        @updatedAt
+  repository                GitHubRepository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@index([lastJobStatus, lastSuccessfulAt])
+}
+
+model GitHubIngestionJob {
+  id                   String                @id @default(cuid())
+  repositoryId         String
+  idempotencyKey       String?
+  status               String                @default("queued")
+  phase                String                @default("resolve_head")
+  outcome              String?
+  defaultBranch        String?
+  commitSha            String?
+  treeSha              String?
+  baseCommitSha        String?
+  treeTruncatedFallback Boolean               @default(false)
+  totalFiles           Int                   @default(0)
+  eligibleFiles        Int                   @default(0)
+  processedFiles       Int                   @default(0)
+  ingestedFiles        Int                   @default(0)
+  skippedFiles         Int                   @default(0)
+  failedFiles          Int                   @default(0)
+  deletedFiles         Int                   @default(0)
+  attemptCount         Int                   @default(0)
+  retryAt              DateTime?
+  leaseOwner           String?
+  leaseExpiresAt       DateTime?
+  heartbeatAt          DateTime?
+  errorCategory        String?
+  createdAt            DateTime              @default(now())
+  startedAt            DateTime?
+  completedAt          DateTime?
+  repository           GitHubRepository      @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  files                GitHubIngestionFile[]
+
+  @@unique([repositoryId, idempotencyKey])
+  @@index([status, retryAt, createdAt])
+  @@index([repositoryId, createdAt])
+  @@index([leaseExpiresAt])
+}
+
+model GitHubSourceBlob {
+  id                   String                @id @default(cuid())
+  repositoryId         String
+  blobSha              String
+  contentHashSha256    String?
+  size                 BigInt
+  ciphertext           Bytes?                @db.ByteA
+  iv                   Bytes?                @db.ByteA
+  authTag              Bytes?                @db.ByteA
+  encryptionKeyVersion String?
+  scannerVersion       Int                   @default(1)
+  scanStatus           String
+  skipReason           String?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  repository           GitHubRepository      @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  files                GitHubIngestionFile[]
+
+  @@unique([repositoryId, blobSha])
+  @@index([repositoryId, scanStatus])
+}
+
+model GitHubIngestionFile {
+  id            String           @id @default(cuid())
+  jobId         String
+  path          String           @db.Text
+  mode          String
+  entryType     String
+  blobSha       String?
+  size          BigInt?
+  eligible      Boolean          @default(false)
+  status        String           @default("pending")
+  skipReason    String?
+  errorCategory String?
+  attemptCount  Int              @default(0)
+  sourceBlobId  String?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  job           GitHubIngestionJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  sourceBlob    GitHubSourceBlob?  @relation(fields: [sourceBlobId], references: [id], onDelete: SetNull)
+
+  @@unique([jobId, path])
+  @@index([jobId, status, path])
+  @@index([sourceBlobId])
+  @@index([blobSha])
+}
+
+model GitHubIngestionWorkerLock {
+  id             String    @id
+  leaseOwner     String?
+  leaseExpiresAt DateTime?
+  updatedAt      DateTime  @updatedAt
 }

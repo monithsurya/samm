@@ -63,6 +63,59 @@ describe('GitHub API client', () => {
     assert.deepEqual(result.map((item) => item.externalId), [12n, 13n]);
   });
 
+  it('discovers the default branch commit and retrieves tree and blob metadata through the installation client', async () => {
+    const calls: unknown[] = [];
+    const fake = {
+      rest: {
+        repos: {
+          get: async (parameters: unknown) => {
+            calls.push(['repository', parameters]);
+            return { data: { default_branch: 'trunk' } };
+          },
+          getCommit: async (parameters: unknown) => {
+            calls.push(['commit', parameters]);
+            return { data: { sha: 'commit-sha', commit: { tree: { sha: 'tree-sha' } } } };
+          },
+        },
+        git: {
+          getTree: async (parameters: unknown) => {
+            calls.push(['tree', parameters]);
+            return {
+              data: {
+                sha: 'tree-sha',
+                truncated: false,
+                tree: [{ path: 'src/app.ts', mode: '100644', type: 'blob', sha: 'blob-sha', size: 12 }],
+              },
+            };
+          },
+          getBlob: async (parameters: unknown) => {
+            calls.push(['blob', parameters]);
+            return { data: { content: 'c2FmZQ==', encoding: 'base64', size: 4 } };
+          },
+        },
+      },
+    };
+    const client = clientFor({}, fake);
+
+    assert.deepEqual(await client.getRepositoryHead(12, 'acme', 'api'), {
+      defaultBranch: 'trunk', commitSha: 'commit-sha', treeSha: 'tree-sha',
+    });
+    assert.deepEqual(await client.getTree(12, 'acme', 'api', 'tree-sha', true), {
+      sha: 'tree-sha',
+      truncated: false,
+      entries: [{ path: 'src/app.ts', mode: '100644', type: 'blob', sha: 'blob-sha', size: 12 }],
+    });
+    assert.deepEqual(await client.getBlob(12, 'acme', 'api', 'blob-sha'), {
+      content: 'c2FmZQ==', encoding: 'base64', size: 4,
+    });
+    assert.deepEqual(calls, [
+      ['repository', { owner: 'acme', repo: 'api' }],
+      ['commit', { owner: 'acme', repo: 'api', ref: 'trunk' }],
+      ['tree', { owner: 'acme', repo: 'api', tree_sha: 'tree-sha', recursive: '1' }],
+      ['blob', { owner: 'acme', repo: 'api', file_sha: 'blob-sha' }],
+    ]);
+  });
+
   it('uses the installation pagination result after refreshing an unauthorized token', async () => {
     let refreshCalls = 0;
     let requestCalls = 0;

@@ -8,6 +8,9 @@ import { GitHubConfiguration } from './github.config.js';
 import { GitHubController } from './github.controller.js';
 import { GitHubDiscoveryService } from './github.discovery.service.js';
 import { GitHubExceptionFilter } from './github.exception-filter.js';
+import { GitHubIngestionPersistence } from './github.ingestion.persistence.js';
+import { GitHubIngestionService } from './github.ingestion.service.js';
+import { GitHubIngestionWorker } from './github.ingestion.worker.js';
 import { GitHubPersistence } from './github.persistence.js';
 
 @Module({
@@ -36,6 +39,23 @@ import { GitHubPersistence } from './github.persistence.js';
       inject: [GitHubApiClient, GitHubPersistence],
       useFactory: (client: GitHubApiClient, persistence: GitHubPersistence) =>
         new GitHubDiscoveryService(client, persistence),
+    },
+    {
+      provide: GitHubIngestionPersistence,
+      inject: [PrismaService],
+      useFactory: (prisma: PrismaService) => new GitHubIngestionPersistence(prisma),
+    },
+    {
+      provide: GitHubIngestionService,
+      inject: [GitHubApiClient, GitHubIngestionPersistence],
+      useFactory: (client: GitHubApiClient, persistence: GitHubIngestionPersistence) =>
+        new GitHubIngestionService(client, persistence),
+    },
+    {
+      provide: GitHubIngestionWorker,
+      inject: [GitHubIngestionService, GitHubIngestionPersistence],
+      useFactory: (service: GitHubIngestionService, persistence: GitHubIngestionPersistence) =>
+        new GitHubIngestionWorker(service, persistence),
     },
     GitHubAdminGuard,
     GitHubExceptionFilter,

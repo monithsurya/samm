@@ -20,6 +20,12 @@ const STATUS_BY_CATEGORY: Record<GitHubIntegrationError['category'], number> = {
   network_error: HttpStatus.BAD_GATEWAY,
   invalid_response: HttpStatus.BAD_GATEWAY,
   persistence_error: HttpStatus.INTERNAL_SERVER_ERROR,
+  source_encryption_unconfigured: HttpStatus.SERVICE_UNAVAILABLE,
+  source_decryption_failed: HttpStatus.INTERNAL_SERVER_ERROR,
+  repository_too_large: HttpStatus.PAYLOAD_TOO_LARGE,
+  ingestion_job_not_found: HttpStatus.NOT_FOUND,
+  invalid_ingestion_request: HttpStatus.BAD_REQUEST,
+  ingestion_conflict: HttpStatus.CONFLICT,
 };
 
 @Catch(GitHubIntegrationError)

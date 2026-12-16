@@ -1,8 +1,10 @@
 import {
   Controller,
+  Headers,
   Get,
   Param,
   Post,
+  Query,
   UseFilters,
   UseGuards,
 } from '@nestjs/common';
@@ -11,6 +13,7 @@ import { GitHubConfiguration } from './github.config.js';
 import { GitHubDiscoveryService } from './github.discovery.service.js';
 import { GitHubIntegrationError } from './github.errors.js';
 import { GitHubExceptionFilter } from './github.exception-filter.js';
+import { GitHubIngestionService } from './github.ingestion.service.js';
 
 function parseExternalId(raw: string, category: 'invalid_installation_id' | 'invalid_repository_id'): bigint {
   if (!/^\d{1,19}$/.test(raw)) throw new GitHubIntegrationError(category);
@@ -21,6 +24,37 @@ function parseExternalId(raw: string, category: 'invalid_installation_id' | 'inv
   return id;
 }
 
+function parseJobId(raw: string): string {
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(raw)) {
+    throw new GitHubIntegrationError('invalid_ingestion_request');
+  }
+  return raw;
+}
+
+function parseFileCursor(raw: string | string[] | undefined): string | undefined {
+  if (raw === undefined) return undefined;
+  if (typeof raw !== 'string' || raw.length === 0 || raw.length > 4_096 || raw.includes('\0')) {
+    throw new GitHubIntegrationError('invalid_ingestion_request');
+  }
+  return raw;
+}
+
+function parseFileLimit(raw: string | string[] | undefined): number {
+  if (raw === undefined) return 100;
+  if (typeof raw !== 'string' || !/^\d{1,3}$/.test(raw)) {
+    throw new GitHubIntegrationError('invalid_ingestion_request');
+  }
+  const value = Number(raw);
+  if (value < 1 || value > 500) throw new GitHubIntegrationError('invalid_ingestion_request');
+  return value;
+}
+
+function parseIncludeDeleted(raw: string | string[] | undefined): boolean {
+  if (raw === undefined || raw === 'false') return false;
+  if (raw === 'true') return true;
+  throw new GitHubIntegrationError('invalid_ingestion_request');
+}
+
 @Controller('github')
 @UseGuards(GitHubAdminGuard)
 @UseFilters(GitHubExceptionFilter)
@@ -28,6 +62,7 @@ export class GitHubController {
   constructor(
     private readonly configuration: GitHubConfiguration,
     private readonly discovery: GitHubDiscoveryService,
+    private readonly ingestion: GitHubIngestionService,
   ) {}
 
   @Get('config')
@@ -113,5 +148,48 @@ export class GitHubController {
         repositorySyncErrorCategory: link.installation.lastRepositorySyncErrorCategory,
       })),
     };
+  }
+
+  @Post('repositories/:repositoryId/ingestions')
+  startRepositoryIngestion(
+    @Param('repositoryId') rawRepositoryId: string,
+    @Headers('idempotency-key') idempotencyKey?: string | string[],
+  ) {
+    const repositoryId = parseExternalId(rawRepositoryId, 'invalid_repository_id');
+    if (idempotencyKey !== undefined && typeof idempotencyKey !== 'string') {
+      throw new GitHubIntegrationError('invalid_ingestion_request');
+    }
+    return this.ingestion.start(repositoryId, idempotencyKey ?? null);
+  }
+
+  @Get('ingestion-jobs/:jobId')
+  getIngestionJob(@Param('jobId') rawJobId: string) {
+    return this.ingestion.getJob(parseJobId(rawJobId));
+  }
+
+  @Get('repositories/:repositoryId/files')
+  listRepositoryFiles(
+    @Param('repositoryId') rawRepositoryId: string,
+    @Query('cursor') rawCursor?: string | string[],
+    @Query('limit') rawLimit?: string | string[],
+    @Query('includeDeleted') rawIncludeDeleted?: string | string[],
+  ) {
+    const repositoryId = parseExternalId(rawRepositoryId, 'invalid_repository_id');
+    return this.ingestion.listFiles(
+      repositoryId,
+      parseFileCursor(rawCursor),
+      parseFileLimit(rawLimit),
+      parseIncludeDeleted(rawIncludeDeleted),
+    );
+  }
+
+  @Get('repositories/:repositoryId/file')
+  getRepositoryFile(
+    @Param('repositoryId') rawRepositoryId: string,
+    @Query('path') path?: string | string[],
+  ) {
+    const repositoryId = parseExternalId(rawRepositoryId, 'invalid_repository_id');
+    if (typeof path !== 'string') throw new GitHubIntegrationError('invalid_ingestion_request');
+    return this.ingestion.getFile(repositoryId, path);
   }
 }
