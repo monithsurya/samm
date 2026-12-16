@@ -152,6 +152,26 @@ enum ImpactTriageBand {
   REVIEW
 }
 
+enum ScenarioStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum ScenarioChangeType {
+  MODIFY
+  REMOVE
+  DEPRECATE
+  DISABLE
+}
+
+enum ScenarioAnalysisStatus {
+  RUNNING
+  COMPLETED
+  PARTIAL
+  FAILED
+}
+
 model MnemaProject {
   id           String         @id @default(cuid())
   externalId   String         @unique
@@ -630,8 +650,10 @@ model GraphNode {
   project        MnemaProject?     @relation(fields: [projectId], references: [id], onDelete: Cascade)
   outgoingEdges  GraphEdge[]       @relation("GraphEdgeSource")
   incomingEdges  GraphEdge[]       @relation("GraphEdgeTarget")
-  impactAnalyses ImpactAnalysisRun[]
-  impactFindings ImpactFinding[]
+  impactAnalyses         ImpactAnalysisRun[]
+  impactFindings         ImpactFinding[]
+  scenarioChanges        ScenarioChange[]
+  scenarioImpactFindings ScenarioImpactFinding[]
 
   @@unique([id, scopeId])
   @@unique([scopeId, canonicalKey])
@@ -840,4 +862,110 @@ model ImpactExplanation {
 
   @@index([analysisId, scopeId, createdAt])
   @@index([analysisId, sourceFingerprint, model, promptVersion, createdAt])
+}
+
+model Scenario {
+  id          String             @id @default(cuid())
+  scopeId     String             @default("default")
+  name        String
+  description String             @db.Text
+  rationale   String?            @db.Text
+  status      ScenarioStatus     @default(ACTIVE)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  changes     ScenarioChange[]
+  analyses    ScenarioAnalysis[]
+
+  @@unique([id, scopeId])
+  @@index([scopeId, status, updatedAt])
+  @@index([scopeId, name])
+}
+
+model ScenarioChange {
+  id          String             @id @default(cuid())
+  scenarioId  String
+  scopeId     String             @default("default")
+  nodeId      String
+  changeType  ScenarioChangeType
+  description String?            @db.Text
+  orderIndex  Int
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  scenario    Scenario           @relation(fields: [scenarioId, scopeId], references: [id, scopeId], onDelete: Cascade)
+  node        GraphNode          @relation(fields: [nodeId, scopeId], references: [id, scopeId], onDelete: Cascade)
+
+  @@unique([id, scopeId])
+  @@unique([scenarioId, nodeId, changeType])
+  @@index([scenarioId, orderIndex])
+  @@index([scopeId, nodeId])
+}
+
+model ScenarioAnalysis {
+  id                          String                  @id @default(cuid())
+  scenarioId                  String
+  scopeId                     String                  @default("default")
+  scenarioNameSnapshot        String
+  scenarioDescriptionSnapshot String                  @db.Text
+  scenarioRationaleSnapshot   String?                 @db.Text
+  status                      ScenarioAnalysisStatus  @default(RUNNING)
+  rulesetVersion              String
+  graphFingerprint            String
+  graphSnapshotInfo           Json
+  sourceCoverage              Json
+  maxDepth                    Int
+  maxNodes                    Int
+  proposedChangeCount         Int                     @default(0)
+  uniqueAffectedNodeCount     Int                     @default(0)
+  directImpactCount           Int                     @default(0)
+  downstreamImpactCount       Int                     @default(0)
+  sharedImpactNodeCount       Int                     @default(0)
+  exclusiveImpactNodeCount    Int                     @default(0)
+  manualReviewCount           Int                     @default(0)
+  ambiguousCount              Int                     @default(0)
+  staleCount                  Int                     @default(0)
+  truncated                   Boolean                 @default(false)
+  changesSnapshot             Json
+  uncertainties               Json
+  summary                     Json
+  errorCategory               String?
+  createdAt                   DateTime                @default(now())
+  completedAt                 DateTime?
+  scenario                    Scenario                @relation(fields: [scenarioId, scopeId], references: [id, scopeId], onDelete: Restrict)
+  findings                    ScenarioImpactFinding[]
+
+  @@unique([id, scopeId])
+  @@index([scenarioId, scopeId, createdAt])
+  @@index([scopeId, status, createdAt])
+}
+
+model ScenarioImpactFinding {
+  id                       String            @id @default(cuid())
+  scenarioAnalysisId       String
+  scopeId                  String            @default("default")
+  affectedNodeId           String
+  affectedNodeCanonicalKey String
+  affectedNodeType         GraphNodeType
+  affectedNodeSource       GraphSource
+  affectedNodeDisplayName  String            @db.Text
+  affectedNodeStatus       GraphRecordStatus
+  isDirect                 Boolean
+  minDepth                 Int
+  isShared                 Boolean
+  contributionCount        Int
+  bestConfidence           Float
+  minConfidence            Float
+  requiresManualReview     Boolean
+  hasAmbiguousEdge         Boolean           @default(false)
+  hasStaleNode             Boolean           @default(false)
+  contributingChanges      Json
+  sourceFreshness          Json
+  sortRank                 Int
+  createdAt                DateTime          @default(now())
+  scenarioAnalysis         ScenarioAnalysis  @relation(fields: [scenarioAnalysisId, scopeId], references: [id, scopeId], onDelete: Cascade)
+  affectedNode             GraphNode         @relation(fields: [affectedNodeId, scopeId], references: [id, scopeId], onDelete: Cascade)
+
+  @@unique([scenarioAnalysisId, affectedNodeId])
+  @@index([scenarioAnalysisId, sortRank])
+  @@index([scenarioAnalysisId, isShared, isDirect])
+  @@index([scopeId, affectedNodeId])
 }

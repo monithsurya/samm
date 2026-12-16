@@ -147,3 +147,24 @@ Phase 6 adds an evidence-grounded LLM interpretation layer (`ImpactExplanation`)
 | `GET /impact/analyses/:analysisId/explanation` | Retrieves the latest persisted explanation without triggering regeneration. |
 
 - **Deployment & tests**: Applied automatically via `prisma migrate deploy` in `start:prod` (`20261216160000_impact_explanation`). Offline mocked-provider unit tests are listed under `pnpm --filter @y/backend test:explanation`.
+
+## Scenario planning & multi-change simulation (Phase 7)
+
+Phase 7 introduces deterministic multi-change scenario planning (`Scenario`, `ScenarioChange`, `ScenarioAnalysis`, `ScenarioImpactFinding`) on top of the Phase 4 graph and Phase 5 deterministic impact engine.
+
+- **Deterministic simulation & comparison**: Evaluates each proposed `MODIFY`, `REMOVE`, `DEPRECATE`, or `DISABLE` change against existing `GraphNode` records via `ImpactService` + `ImpactPersistence` without modifying source entities or inventing relationships, deduplicates affected nodes, identifies shared vs exclusive impacts, preserves per-finding confidence/uncertainty/stale flags, optionally references existing Phase 6 `ImpactExplanation` IDs (never invoking Groq), and persists immutable historical analysis snapshots (`onDelete: Restrict` against `Scenario`). `POST /scenarios/compare` compares two or more completed analyses and detects `SNAPSHOT_MISMATCH` and `INCOMPLETE_SOURCES`.
+- **Protected endpoints** (all require `Authorization: Bearer <Y_GITHUB_ADMIN_TOKEN>` via `GitHubAdminGuard`):
+
+| Method and path | Purpose |
+| --- | --- |
+| `POST /scenarios` | Creates a hypothetical scenario referencing existing `GraphNode` IDs. |
+| `GET /scenarios` | Paginated listing and search (`status`, `q`, `cursor`, `limit`). |
+| `POST /scenarios/compare` | Compares 2–10 completed `ScenarioAnalysis` snapshots (shared, exclusive, pairwise Jaccard overlap, snapshot comparability). |
+| `GET /scenarios/:scenarioId` | Retrieves a scenario definition, proposed changes, and recent analyses. |
+| `PATCH /scenarios/:scenarioId` | Updates a scenario definition/changes without mutating completed historical analyses. |
+| `DELETE /scenarios/:scenarioId` | Deletes a draft/unused scenario (blocked with `409 scenario_has_immutable_analyses` once analyses exist). |
+| `POST /scenarios/:scenarioId/analyze` | Executes deterministic multi-change simulation and persists an immutable `ScenarioAnalysis`. |
+| `GET /scenarios/:scenarioId/analyses/:analysisId` | Retrieves a persisted scenario analysis and aggregated findings without re-running analysis. |
+| `GET /scenarios/:scenarioId/analyses` | Paginated history of immutable scenario analyses. |
+
+- **Deployment & tests**: Forward-only Prisma migration `20261216170000_scenario_planning` (`prisma migrate deploy` in `start:prod`). Offline fixture-based unit tests are listed under `pnpm --filter @y/backend test:scenarios` (not executed locally).

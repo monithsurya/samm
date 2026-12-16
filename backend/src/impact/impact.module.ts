@@ -31,5 +31,6 @@ import { ExplanationModule } from './explanation/explanation.module.js';
     GitHubAdminGuard,
     ImpactExceptionFilter,
   ],
+  exports: [ImpactPersistence, ImpactEngine, ImpactService],
 })
 export class ImpactModule {}
