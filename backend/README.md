@@ -85,3 +85,27 @@ Phase 3 performs deterministic, non-LLM static analysis of already-ingested repo
 - **Commit-aware resolution & snapshot isolation**: Reuses cached `FileParseFacts` by `(repositoryId, blobSha, parserVersion, extractorVersion)` and always re-resolves cross-file imports, re-export chains (cycle-guarded), calls, inheritance, and schema relations against the current commit. Ambiguous, external, and unresolved references are preserved accurately (`RESOLVED`, `EXTERNAL`, `UNRESOLVED`, `AMBIGUOUS`) instead of guessing from bare names.
 - **Durable jobs & promotion**: `GitHubCodeAnalysisWorker` holds a 90-second DB lease (`CodeAnalysisWorkerLock`), resumes interrupted runs by phase (`prepare_files`, `parse_files`, `resolve_relationships`, `finalize`), isolates per-file parse failures, and updates `GitHubCodeAnalysisPromotion` only on `COMPLETED` or `PARTIAL` runs. Failed runs preserve the last promoted graph.
 - **Deployment & environment**: Applied automatically via `prisma migrate deploy` in `start:prod` (`20261216130000_github_code_intelligence`). No new Render environment variables are required beyond the existing `DATABASE_URL`, `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `Y_GITHUB_ADMIN_TOKEN`, and `GITHUB_SOURCE_ENCRYPTION_KEY`. Offline unit tests are listed under `pnpm --filter @y/backend test:github`.
+
+## Unified organizational dependency graph (Phase 4)
+
+Phase 4 projects persisted Mnema organizational knowledge (`MnemaProject`, `MnemaFolder`, `MnemaDocument`, `MnemaDocumentVersion`) and persisted GitHub Phase 1/3 technical intelligence (`GitHubRepository`, `GitHubCodeAnalysisPromotion`, `CodeAnalysisRun`, `CodeEntity`, `CodeRelationship`) into a unified, scope-isolated graph stored in Neon PostgreSQL (`GraphNode`, `GraphEdge`, `GraphSourceSync`, `GraphSyncJob`, `GraphSyncWorkerLock`).
+
+- **Partial source availability**: Each source syncs independently. Missing or rate-limited GitHub Phase 3 runs or absent Mnema runs are recorded as `PENDING`, `UNAVAILABLE`, or `FAILED` in `GraphSourceSync` without fabricating nodes or deleting previously confirmed graph records.
+- **Deterministic, evidence-backed cross-domain resolution**: Connects Mnema projects/documents with GitHub repositories, files, API endpoints, database models, and symbols using explicit repository links, `sourceReference`, document metadata, HTTP route signatures, and backticked paths/identifiers, recording structured evidence, confidence (`0.0`–`1.0`), and resolution status (`RESOLVED`, `CANDIDATE`, `AMBIGUOUS`, `UNRESOLVED`).
+- **Protected endpoints** (all require `Authorization: Bearer <Y_GITHUB_ADMIN_TOKEN>` via `GitHubAdminGuard` and never return encrypted blobs, raw markdown secrets, or credentials):
+
+| Method and path | Purpose |
+| --- | --- |
+| `POST /graph/sync` | Queues unified graph synchronization (`GITHUB`, `MNEMA`, or both; optional `repositoryId`, `scopeId`, `force`, `Idempotency-Key`). |
+| `POST /graph/sync/github` | Queues graph synchronization for GitHub sources only (plus cross-domain re-resolution). |
+| `POST /graph/sync/mnema` | Queues graph synchronization for Mnema sources only (plus cross-domain re-resolution). |
+| `GET /graph/sync/:jobId` | Reports graph sync job progress, stale/deleted reconciliation counts, and cross-domain resolution counts. |
+| `GET /graph/summary` | Returns graph node/edge totals, breakdowns by source/type/category/resolution status, `complete`/`partial` indicators, and per-source sync health. |
+| `GET /graph/nodes` | Paginated node search (`q`, `canonicalKey`, `nodeType`, `source`, `repositoryId`, `status`, `limit`, `cursor`). |
+| `GET /graph/nodes/:nodeId` | Returns a single node and its incoming/outgoing active relationship counts. |
+| `GET /graph/nodes/:nodeId/relationships` | Paginated incoming/outgoing/both relationships for a node with evidence and confidence. |
+| `GET /graph/nodes/:nodeId/neighborhood` | Bounded BFS neighborhood traversal (`depth` 1–3, `limit` 1–500). |
+| `GET /graph/edges` | Paginated edge search (`relationshipType`, `edgeCategory`, `source`, `resolutionStatus`, `minConfidence`, `repositoryId`, `limit`, `cursor`). |
+| `GET /graph/path` | Bounded shortest-path lookup (`fromNodeId`, `toNodeId`, `maxDepth` 1–5, `limit` 1–200). |
+
+- **Deployment & tests**: Applied automatically via `prisma migrate deploy` in `start:prod` (`20261216140000_unified_dependency_graph`). Offline fixture-based unit tests are listed under `pnpm --filter @y/backend test:graph`.

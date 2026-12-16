@@ -31,6 +31,97 @@ enum CodeResolutionState {
   AMBIGUOUS
 }
 
+enum GraphSource {
+  GITHUB
+  MNEMA
+  CROSS_DOMAIN
+}
+
+enum GraphNodeType {
+  ORGANIZATION
+  PROJECT
+  DOCUMENT
+  FOLDER
+  DECISION
+  WORKFLOW
+  TASK
+  TEAM
+  SYSTEM
+  REPOSITORY
+  SOURCE_FILE
+  MODULE
+  PACKAGE
+  CLASS
+  FUNCTION
+  METHOD
+  INTERFACE
+  TYPE
+  API_ENDPOINT
+  API_SCHEMA
+  DATABASE_MODEL
+  DATABASE_TABLE
+  DATABASE_FIELD
+  CONFIGURATION
+  ENVIRONMENT_VARIABLE_REFERENCE
+}
+
+enum GraphRelationshipType {
+  CONTAINS
+  BELONGS_TO
+  IMPORTS
+  CALLS
+  EXTENDS
+  IMPLEMENTS
+  DEFINES
+  EXPOSES
+  USES
+  DEPENDS_ON
+  REFERENCES
+  RELATES_TO
+  DOCUMENTS
+  DOCUMENTED_BY
+  OWNED_BY
+  AFFECTS
+  SUPPORTS
+  BLOCKS
+}
+
+enum GraphEdgeCategory {
+  TECHNICAL
+  ORGANIZATIONAL
+  CROSS_DOMAIN
+}
+
+enum GraphResolutionStatus {
+  RESOLVED
+  CANDIDATE
+  AMBIGUOUS
+  UNRESOLVED
+  EXTERNAL
+}
+
+enum GraphRecordStatus {
+  ACTIVE
+  STALE
+  DELETED
+}
+
+enum GraphSyncStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  PARTIAL
+  FAILED
+}
+
+enum GraphSourceHealthStatus {
+  SYNCED
+  PARTIAL
+  PENDING
+  UNAVAILABLE
+  FAILED
+}
+
 model MnemaProject {
   id           String         @id @default(cuid())
   externalId   String         @unique
@@ -38,9 +129,11 @@ model MnemaProject {
   repository   String?
   metadata     Json
   syncedAt     DateTime       @default(now())
-  folders      MnemaFolder[]
-  documents    MnemaDocument[]
-  createdAt    DateTime       @default(now())
+  folders          MnemaFolder[]
+  documents        MnemaDocument[]
+  graphNodes       GraphNode[]
+  graphSourceSyncs GraphSourceSync[]
+  createdAt        DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 }
 
@@ -194,6 +287,9 @@ model GitHubRepository {
   codeEntities     CodeEntity[]
   codeRelationships CodeRelationship[]
   codeAnalysisPromotion GitHubCodeAnalysisPromotion?
+  graphNodes        GraphNode[]
+  graphEdges        GraphEdge[]
+  graphSourceSyncs  GraphSourceSync[]
   createdAt       DateTime                      @default(now())
   updatedAt       DateTime                      @updatedAt
 
@@ -474,6 +570,149 @@ model CodeRelationship {
 }
 
 model CodeAnalysisWorkerLock {
+  id             String    @id
+  leaseOwner     String?
+  leaseExpiresAt DateTime?
+  updatedAt      DateTime  @updatedAt
+}
+
+model GraphNode {
+  id             String            @id @default(cuid())
+  scopeId        String            @default("default")
+  nodeType       GraphNodeType
+  source         GraphSource
+  sourceEntityId String
+  externalId     String?
+  repositoryId   String?
+  projectId      String?
+  canonicalKey   String
+  displayName    String            @db.Text
+  description    String?           @db.Text
+  metadata       Json
+  sourceRevision String?
+  status         GraphRecordStatus @default(ACTIVE)
+  lastSyncJobId  String?
+  firstSeenAt    DateTime          @default(now())
+  lastSeenAt     DateTime          @default(now())
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  repository     GitHubRepository? @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  project        MnemaProject?     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  outgoingEdges  GraphEdge[]       @relation("GraphEdgeSource")
+  incomingEdges  GraphEdge[]       @relation("GraphEdgeTarget")
+
+  @@unique([id, scopeId])
+  @@unique([scopeId, canonicalKey])
+  @@unique([scopeId, source, sourceEntityId])
+  @@index([scopeId, nodeType, status])
+  @@index([scopeId, source, status])
+  @@index([scopeId, repositoryId, nodeType])
+  @@index([scopeId, projectId, nodeType])
+  @@index([scopeId, displayName])
+}
+
+model GraphEdge {
+  id               String                @id @default(cuid())
+  scopeId          String                @default("default")
+  sourceNodeId     String
+  targetNodeId     String
+  relationshipType GraphRelationshipType
+  edgeCategory     GraphEdgeCategory
+  source           GraphSource
+  repositoryId     String?
+  canonicalKey     String
+  evidenceType     String
+  evidence         Json
+  confidence       Float
+  resolutionStatus GraphResolutionStatus
+  metadata         Json
+  sourceRevision   String?
+  status           GraphRecordStatus     @default(ACTIVE)
+  lastSyncJobId    String?
+  firstSeenAt      DateTime              @default(now())
+  lastSeenAt       DateTime              @default(now())
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+  sourceNode       GraphNode             @relation("GraphEdgeSource", fields: [sourceNodeId, scopeId], references: [id, scopeId], onDelete: Cascade)
+  targetNode       GraphNode             @relation("GraphEdgeTarget", fields: [targetNodeId, scopeId], references: [id, scopeId], onDelete: Cascade)
+  repository       GitHubRepository?     @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@unique([scopeId, canonicalKey])
+  @@index([scopeId, sourceNodeId, relationshipType, status])
+  @@index([scopeId, targetNodeId, relationshipType, status])
+  @@index([scopeId, edgeCategory, resolutionStatus])
+  @@index([scopeId, source, relationshipType])
+  @@index([scopeId, repositoryId, relationshipType])
+}
+
+model GraphSourceSync {
+  id                   String                  @id @default(cuid())
+  scopeId              String                  @default("default")
+  source               GraphSource
+  sourceScopeId        String
+  repositoryId         String?
+  projectId            String?
+  status               GraphSourceHealthStatus @default(PENDING)
+  lastJobId            String?
+  startedAt            DateTime?
+  completedAt          DateTime?
+  lastSuccessfulSyncAt DateTime?
+  processedNodes       Int                     @default(0)
+  processedEdges       Int                     @default(0)
+  staleNodes           Int                     @default(0)
+  staleEdges           Int                     @default(0)
+  deletedNodes         Int                     @default(0)
+  deletedEdges         Int                     @default(0)
+  errorCategory        String?
+  errorMessage         String?                 @db.Text
+  sourceRevision       String?
+  metadata             Json?
+  createdAt            DateTime                @default(now())
+  updatedAt            DateTime                @updatedAt
+  repository           GitHubRepository?       @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  project              MnemaProject?           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([scopeId, source, sourceScopeId])
+  @@index([scopeId, source, status])
+}
+
+model GraphSyncJob {
+  id                   String          @id @default(cuid())
+  scopeId              String          @default("default")
+  idempotencyKey       String
+  requestedSources     Json
+  repositoryId         String?
+  status               GraphSyncStatus @default(QUEUED)
+  currentPhase         String          @default("prepare")
+  processedNodes       Int             @default(0)
+  processedEdges       Int             @default(0)
+  staleNodes           Int             @default(0)
+  staleEdges           Int             @default(0)
+  deletedNodes         Int             @default(0)
+  deletedEdges         Int             @default(0)
+  crossDomainResolved  Int             @default(0)
+  crossDomainCandidate Int             @default(0)
+  crossDomainAmbiguous Int             @default(0)
+  crossDomainUnresolved Int            @default(0)
+  attemptCount         Int             @default(0)
+  retryAt              DateTime?
+  leaseOwner           String?
+  leaseExpiresAt       DateTime?
+  heartbeatAt          DateTime?
+  errorCategory        String?
+  diagnostics          Json?
+  startedAt            DateTime?
+  completedAt          DateTime?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+
+  @@unique([scopeId, idempotencyKey])
+  @@index([status, retryAt, createdAt])
+  @@index([scopeId, createdAt])
+  @@index([leaseExpiresAt])
+}
+
+model GraphSyncWorkerLock {
   id             String    @id
   leaseOwner     String?
   leaseExpiresAt DateTime?
