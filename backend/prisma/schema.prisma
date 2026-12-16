@@ -376,6 +376,8 @@ model GitHubCodeAnalysisPromotion {
   updatedAt    DateTime         @updatedAt
   repository   GitHubRepository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
   run          CodeAnalysisRun  @relation(fields: [runId, repositoryId], references: [id, repositoryId], onDelete: Cascade)
+
+  @@unique([runId, repositoryId])
 }
 
 model CodeFileAnalysis {

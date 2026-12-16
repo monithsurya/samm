@@ -70,6 +70,9 @@ CREATE TABLE "GitHubCodeAnalysisPromotion" (
       FOREIGN KEY ("runId", "repositoryId") REFERENCES "CodeAnalysisRun"("id", "repositoryId") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
+CREATE UNIQUE INDEX "GitHubCodeAnalysisPromotion_runId_repositoryId_key"
+  ON "GitHubCodeAnalysisPromotion" ("runId", "repositoryId");
+
 CREATE TABLE "CodeFileAnalysis" (
     "id" TEXT NOT NULL,
     "runId" TEXT NOT NULL,
