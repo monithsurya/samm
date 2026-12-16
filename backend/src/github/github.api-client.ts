@@ -122,7 +122,10 @@ export class GitHubApiClient {
       client.paginate(
         client.rest.apps.listReposAccessibleToInstallation,
         { per_page: 100 },
-        (response) => response.data.repositories,
+        (response) => {
+          const data = response.data;
+          return Array.isArray(data) ? data : data.repositories;
+        },
       ),
     );
     return normalizeCollection(results, normalizeRepository);
