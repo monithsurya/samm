@@ -7,9 +7,10 @@ import { ImpactEngine } from './impact.engine.js';
 import { ImpactExceptionFilter } from './impact.exception-filter.js';
 import { ImpactPersistence } from './impact.persistence.js';
 import { ImpactService } from './impact.service.js';
+import { ExplanationModule } from './explanation/explanation.module.js';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, ExplanationModule],
   controllers: [ImpactController],
   providers: [
     {

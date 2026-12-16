@@ -126,3 +126,24 @@ Phase 5 calculates deterministic, policy-driven change impacts over the persiste
 | `GET /impact/analyses/:analysisId/findings` | Paginated findings (`isDirect`, `classification`, `triageBand`, `requiresManualReview`, `limit` 1–500, `cursor`) with relationship paths, alternate paths, and supporting evidence. |
 
 - **Deployment & tests**: Applied automatically via `prisma migrate deploy` in `start:prod` (`20261216150000_impact_analysis_engine`). Offline fixture-based unit tests are listed under `pnpm --filter @y/backend test:impact`.
+
+## LLM reasoning & consequence explanation (Phase 6)
+
+Phase 6 adds an evidence-grounded LLM interpretation layer (`ImpactExplanation`) on top of completed Phase 5 deterministic impact runs without modifying Phase 5 findings or policy calculations.
+
+- **Provider & model**: Uses Groq Cloud Chat Completions (`https://api.groq.com/openai/v1/chat/completions`) via a provider-independent `LlmReasoningProvider` interface, defaulting to `openai/gpt-oss-120b` with `reasoning_effort: "medium"`, strict JSON Schema structured outputs (`impact-explanation-v1`), and `y-impact-explanation-v1` system rules.
+- **Safety & validation**: Sends only allowlisted, bounded Phase 5 finding summaries and paths (never raw source files, documents, credentials, or private chain-of-thought), treats graph text as untrusted data, validates responses with Ajv, and rejects any fabricated `findingId` or `affectedNodeId`. Empty-finding analyses return a deterministic explanation without calling Groq.
+- **Environment variables**:
+  - `GROQ_API_KEY`: required to generate LLM explanations for non-empty analyses (if omitted, the backend still starts normally and returns `503 llm_provider_not_configured` when generation is requested).
+  - `GROQ_MODEL`: defaults to `openai/gpt-oss-120b`.
+  - `GROQ_API_BASE_URL`: defaults to `https://api.groq.com/openai/v1`.
+  - `GROQ_TIMEOUT_MS`: defaults to `30000`.
+  - `GROQ_REASONING_EFFORT`: defaults to `medium` (`low` | `medium` | `high`).
+- **Protected endpoints** (all require `Authorization: Bearer <Y_GITHUB_ADMIN_TOKEN>` via `GitHubAdminGuard`):
+
+| Method and path | Purpose |
+| --- | --- |
+| `POST /impact/analyses/:analysisId/explanation` | Generates (or returns cached) structured explanation (`{ "forceRegenerate": false }`) and persists it in `ImpactExplanation`. |
+| `GET /impact/analyses/:analysisId/explanation` | Retrieves the latest persisted explanation without triggering regeneration. |
+
+- **Deployment & tests**: Applied automatically via `prisma migrate deploy` in `start:prod` (`20261216160000_impact_explanation`). Offline mocked-provider unit tests are listed under `pnpm --filter @y/backend test:explanation`.

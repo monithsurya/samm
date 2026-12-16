@@ -779,6 +779,7 @@ model ImpactAnalysisRun {
   completedAt           DateTime?
   rootNode              GraphNode            @relation(fields: [rootNodeId, scopeId], references: [id, scopeId], onDelete: Cascade)
   findings              ImpactFinding[]
+  explanations          ImpactExplanation[]
 
   @@unique([id, scopeId])
   @@index([scopeId, rootNodeId, createdAt])
@@ -820,4 +821,23 @@ model ImpactFinding {
   @@index([analysisId, sortRank])
   @@index([analysisId, isDirect, depth])
   @@index([scopeId, affectedNodeId])
+}
+
+model ImpactExplanation {
+  id                String            @id @default(cuid())
+  analysisId        String
+  scopeId           String            @default("default")
+  provider          String
+  model             String
+  promptVersion     String
+  schemaVersion     String
+  sourceFingerprint String
+  reasoningEffort   String?
+  explanation       Json
+  metadata          Json
+  createdAt         DateTime          @default(now())
+  analysis          ImpactAnalysisRun @relation(fields: [analysisId, scopeId], references: [id, scopeId], onDelete: Cascade)
+
+  @@index([analysisId, scopeId, createdAt])
+  @@index([analysisId, sourceFingerprint, model, promptVersion, createdAt])
 }
