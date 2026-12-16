@@ -345,9 +345,7 @@ function extractHeritageForNode(
 }
 
 function resolveWasmLocation(grammar: GrammarName): string {
-  const raw = wasmURL(grammar);
-  if (typeof raw === 'string' && !raw.startsWith('file:')) return raw;
-  return fileURLToPath(raw);
+  return fileURLToPath(wasmURL(grammar));
 }
 
 async function languageFor(grammar: GrammarName): Promise<Language> {
