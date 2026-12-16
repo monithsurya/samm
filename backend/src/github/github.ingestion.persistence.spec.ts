@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import type { PrismaService } from '../prisma/prisma.service.ts';
 import { GitHubIntegrationError } from './github.errors.ts';
 import { GitHubIngestionPersistence } from './github.ingestion.persistence.ts';
+import type { EncryptedSourceContent } from './github.source-crypto.ts';
 
 const repositoryContext = {
   repositoryId: 'repository-1',
@@ -75,5 +76,41 @@ describe('GitHub ingestion persistence job coordination', () => {
       persistence.getJobForWorker('job-active', 'expired-worker'),
       (error: unknown) => error instanceof GitHubIntegrationError && error.category === 'ingestion_conflict',
     );
+  });
+
+  it('copies ciphertext, IV and authentication tag into Prisma byte arrays without changing bytes', async () => {
+    type UpsertArgs = {
+      create: { ciphertext: Uint8Array; iv: Uint8Array; authTag: Uint8Array };
+      update: { ciphertext: Uint8Array; iv: Uint8Array; authTag: Uint8Array };
+    };
+    let upsertArgs: UpsertArgs | undefined;
+    const prisma = {
+      gitHubSourceBlob: {
+        upsert: async (args: UpsertArgs) => {
+          upsertArgs = args;
+          return { id: 'source-blob-1' };
+        },
+      },
+    } as unknown as PrismaService;
+    const persistence = new GitHubIngestionPersistence(prisma);
+    const encrypted: EncryptedSourceContent = {
+      ciphertext: Buffer.from([99, 1, 2, 3, 88]).subarray(1, 4),
+      iv: Buffer.from([77, ...Array.from({ length: 12 }, (_, index) => index + 1), 88]).subarray(1, 13),
+      authTag: Buffer.from([66, ...Array.from({ length: 16 }, (_, index) => index + 10), 99]).subarray(1, 17),
+      encryptionKeyVersion: 'v1',
+      contentHashSha256: 'a'.repeat(64),
+    };
+
+    await persistence.saveSafeBlob('repository-1', 'blob-1', 3, encrypted, 1);
+
+    assert.ok(upsertArgs);
+    for (const operation of [upsertArgs.create, upsertArgs.update]) {
+      for (const field of ['ciphertext', 'iv', 'authTag'] as const) {
+        const copied = operation[field];
+        assert.equal(Buffer.isBuffer(copied), false);
+        assert.deepEqual(Array.from(copied), Array.from(encrypted[field]));
+        assert.notEqual(copied.buffer, encrypted[field].buffer);
+      }
+    }
   });
 });

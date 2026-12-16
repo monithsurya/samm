@@ -90,7 +90,7 @@ describe('GitHub API client', () => {
           },
           getBlob: async (parameters: unknown) => {
             calls.push(['blob', parameters]);
-            return { data: { content: 'c2FmZQ==', encoding: 'base64', size: 4 } };
+            return { data: { content: 'c2FmZQ==', encoding: 'base64', size: null } };
           },
         },
       },

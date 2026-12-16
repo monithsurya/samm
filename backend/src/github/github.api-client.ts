@@ -230,10 +230,16 @@ export class GitHubApiClient {
         repo: repository,
         file_sha: blobSha,
       });
+      const size = response.data.size ?? (
+        response.data.encoding === 'base64'
+          ? Buffer.from(response.data.content, 'base64').byteLength
+          : null
+      );
+      if (size === null) throw new GitHubIntegrationError('invalid_response');
       return {
         content: response.data.content,
         encoding: response.data.encoding,
-        size: response.data.size,
+        size,
       };
     });
   }
