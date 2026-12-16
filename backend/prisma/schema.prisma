@@ -7,6 +7,30 @@ datasource db {
   provider = "postgresql"
 }
 
+enum CodeAnalysisStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  PARTIAL
+  FAILED
+}
+
+enum CodeFileParserStatus {
+  PENDING
+  RUNNING
+  PARSED
+  UNSUPPORTED
+  FAILED
+  SKIPPED
+}
+
+enum CodeResolutionState {
+  RESOLVED
+  EXTERNAL
+  UNRESOLVED
+  AMBIGUOUS
+}
+
 model MnemaProject {
   id           String         @id @default(cuid())
   externalId   String         @unique
@@ -165,6 +189,11 @@ model GitHubRepository {
   ingestion       GitHubRepositoryIngestion?
   ingestionJobs   GitHubIngestionJob[]
   sourceBlobs     GitHubSourceBlob[]
+  codeAnalysisRuns CodeAnalysisRun[]
+  codeAnalysisFiles CodeFileAnalysis[]
+  codeEntities     CodeEntity[]
+  codeRelationships CodeRelationship[]
+  codeAnalysisPromotion GitHubCodeAnalysisPromotion?
   createdAt       DateTime                      @default(now())
   updatedAt       DateTime                      @updatedAt
 
@@ -231,8 +260,10 @@ model GitHubIngestionJob {
   completedAt          DateTime?
   repository           GitHubRepository      @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
   files                GitHubIngestionFile[]
+  codeAnalysisRuns     CodeAnalysisRun[]
 
   @@unique([repositoryId, idempotencyKey])
+  @@unique([id, repositoryId])
   @@index([status, retryAt, createdAt])
   @@index([repositoryId, createdAt])
   @@index([leaseExpiresAt])
@@ -286,6 +317,161 @@ model GitHubIngestionFile {
 }
 
 model GitHubIngestionWorkerLock {
+  id             String    @id
+  leaseOwner     String?
+  leaseExpiresAt DateTime?
+  updatedAt      DateTime  @updatedAt
+}
+
+model CodeAnalysisRun {
+  id                 String             @id @default(cuid())
+  repositoryId       String
+  ingestionJobId     String
+  commitSha          String
+  baseCommitSha      String?
+  idempotencyKey     String
+  pipelineVersion    String
+  status             CodeAnalysisStatus @default(QUEUED)
+  currentPhase       String             @default("prepare_files")
+  totalFiles         Int                @default(0)
+  processedFiles     Int                @default(0)
+  parsedFiles        Int                @default(0)
+  skippedFiles       Int                @default(0)
+  unsupportedFiles   Int                @default(0)
+  failedFiles        Int                @default(0)
+  entityCount        Int                @default(0)
+  relationshipCount  Int                @default(0)
+  resolvedCount      Int                @default(0)
+  unresolvedCount    Int                @default(0)
+  attemptCount       Int                @default(0)
+  retryAt            DateTime?
+  leaseOwner         String?
+  leaseExpiresAt     DateTime?
+  heartbeatAt        DateTime?
+  failureCategory    String?
+  diagnostics        Json?
+  parserVersions     Json
+  startedAt          DateTime?
+  completedAt        DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  repository         GitHubRepository   @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  ingestionJob       GitHubIngestionJob @relation(fields: [ingestionJobId, repositoryId], references: [id, repositoryId], onDelete: Restrict)
+  files              CodeFileAnalysis[]
+  entities           CodeEntity[]
+  relationships      CodeRelationship[]
+  promotion          GitHubCodeAnalysisPromotion?
+
+  @@unique([repositoryId, idempotencyKey])
+  @@unique([id, repositoryId])
+  @@unique([id, repositoryId, commitSha])
+  @@index([status, retryAt, createdAt])
+  @@index([repositoryId, commitSha, createdAt])
+  @@index([leaseExpiresAt])
+}
+
+model GitHubCodeAnalysisPromotion {
+  repositoryId String           @id
+  runId        String           @unique
+  updatedAt    DateTime         @updatedAt
+  repository   GitHubRepository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  run          CodeAnalysisRun  @relation(fields: [runId, repositoryId], references: [id, repositoryId], onDelete: Cascade)
+}
+
+model CodeFileAnalysis {
+  id                 String              @id @default(cuid())
+  runId              String
+  repositoryId       String
+  commitSha           String
+  path                String              @db.Text
+  blobSha             String?
+  sourceSize          BigInt?
+  language            String?
+  parserStatus        CodeFileParserStatus @default(PENDING)
+  parserVersion       String?
+  extractorVersion    String?
+  symbolCount         Int                 @default(0)
+  relationshipCount   Int                 @default(0)
+  diagnosticCount     Int                 @default(0)
+  skipReason          String?
+  cacheSourceFileId   String?
+  parseFacts          Json?
+  diagnostics         Json?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  run                 CodeAnalysisRun     @relation(fields: [runId, repositoryId, commitSha], references: [id, repositoryId, commitSha], onDelete: Cascade)
+  repository          GitHubRepository    @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  entities            CodeEntity[]
+
+  @@unique([runId, path])
+  @@index([repositoryId, blobSha, parserVersion, extractorVersion])
+  @@index([runId, parserStatus, path])
+}
+
+model CodeEntity {
+  id                String           @id @default(cuid())
+  runId             String
+  repositoryId      String
+  commitSha         String
+  identityKey       String
+  entityType        String
+  name              String           @db.Text
+  qualifiedName     String?          @db.Text
+  path              String           @db.Text
+  startLine         Int?
+  endLine           Int?
+  language          String?
+  visibility        String?
+  extractorName     String
+  extractorVersion  String
+  metadata           Json?
+  createdAt         DateTime         @default(now())
+  run               CodeAnalysisRun  @relation(fields: [runId, repositoryId, commitSha], references: [id, repositoryId, commitSha], onDelete: Cascade)
+  repository        GitHubRepository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  file              CodeFileAnalysis @relation(fields: [runId, path], references: [runId, path], onDelete: Cascade)
+  relationshipsFrom CodeRelationship[] @relation("CodeRelationshipSource")
+  relationshipsTo   CodeRelationship[] @relation("CodeRelationshipTarget")
+
+  @@unique([id, runId])
+  @@unique([runId, identityKey])
+  @@index([runId, entityType, name])
+  @@index([runId, path, startLine])
+  @@index([runId, qualifiedName])
+  @@index([repositoryId, commitSha, entityType])
+}
+
+model CodeRelationship {
+  id                    String              @id @default(cuid())
+  runId                 String
+  repositoryId          String
+  commitSha             String
+  identityKey           String
+  sourceEntityId        String
+  targetEntityId        String?
+  targetRunId           String?
+  relationshipType      String
+  resolutionState       CodeResolutionState
+  unresolvedReference   String?             @db.Text
+  evidenceFilePath      String              @db.Text
+  evidenceStartLine     Int?
+  evidenceEndLine       Int?
+  extractorName         String
+  extractorVersion      String
+  metadata              Json?
+  createdAt             DateTime            @default(now())
+  run                   CodeAnalysisRun     @relation(fields: [runId, repositoryId, commitSha], references: [id, repositoryId, commitSha], onDelete: Cascade)
+  repository            GitHubRepository    @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  sourceEntity          CodeEntity          @relation("CodeRelationshipSource", fields: [sourceEntityId, runId], references: [id, runId], onDelete: Cascade)
+  targetEntity          CodeEntity?         @relation("CodeRelationshipTarget", fields: [targetEntityId, targetRunId], references: [id, runId], onDelete: Cascade)
+
+  @@unique([runId, identityKey])
+  @@index([runId, sourceEntityId, relationshipType])
+  @@index([runId, targetEntityId, relationshipType])
+  @@index([runId, relationshipType, resolutionState])
+  @@index([repositoryId, commitSha])
+}
+
+model CodeAnalysisWorkerLock {
   id             String    @id
   leaseOwner     String?
   leaseExpiresAt DateTime?

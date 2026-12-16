@@ -17,7 +17,7 @@
     "db:generate": "prisma generate",
     "lint": "oxlint --type-aware src/",
     "test:mnema": "node --experimental-strip-types --test src/mnema/mnema.client.spec.ts src/mnema/mnema.mcp-client.spec.ts src/mnema/mnema.mcp-client.schema.spec.ts src/mnema/mnema.schema-tools.spec.ts src/mnema/mnema.persistence.spec.ts src/mnema/mnema.startup-verification.spec.ts src/mnema/mnema-sync-startup.spec.ts src/mnema/mnema-tool-discovery-startup.spec.ts",
-    "test:github": "node --experimental-strip-types --test src/github/github.config.spec.ts src/github/github.admin.guard.spec.ts src/github/github.normalizer.spec.ts src/github/github.api-client.spec.ts src/github/github.persistence.spec.ts src/github/github.discovery.service.spec.ts src/github/github.ingestion-tree.spec.ts src/github/github.ingestion-content.spec.ts src/github/github.source-crypto.spec.ts src/github/github.ingestion.persistence.spec.ts src/github/github.ingestion.service.spec.ts"
+    "test:github": "node --experimental-strip-types --test src/github/github.config.spec.ts src/github/github.admin.guard.spec.ts src/github/github.normalizer.spec.ts src/github/github.api-client.spec.ts src/github/github.persistence.spec.ts src/github/github.discovery.service.spec.ts src/github/github.ingestion-tree.spec.ts src/github/github.ingestion-content.spec.ts src/github/github.source-crypto.spec.ts src/github/github.ingestion.persistence.spec.ts src/github/github.ingestion.service.spec.ts src/github/github.code-analysis.parsers.spec.ts src/github/github.code-analysis.extractors.spec.ts src/github/github.code-analysis.persistence.spec.ts src/github/github.code-analysis.service.spec.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
@@ -31,7 +31,10 @@
     "ajv-formats": "^3.0.1",
     "dotenv": "^18.0.10",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "typescript": "^6.0.2",
+    "web-tree-sitter": "0.26.11",
+    "@2h2d/tree-sitter-wasms": "0.2.1"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.0",
@@ -42,7 +45,6 @@
     "oxlint-tsgolint": "^7.0.2001",
     "prettier": "3.10.2",
     "prisma": "7",
-    "source-map-support": "^0.5.21",
-    "typescript": "^6.0.2"
+    "source-map-support": "^0.5.21"
   }
 }

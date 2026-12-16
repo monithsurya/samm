@@ -26,6 +26,10 @@ const STATUS_BY_CATEGORY: Record<GitHubIntegrationError['category'], number> = {
   ingestion_job_not_found: HttpStatus.NOT_FOUND,
   invalid_ingestion_request: HttpStatus.BAD_REQUEST,
   ingestion_conflict: HttpStatus.CONFLICT,
+  code_analysis_job_not_found: HttpStatus.NOT_FOUND,
+  code_analysis_snapshot_not_found: HttpStatus.NOT_FOUND,
+  invalid_code_analysis_request: HttpStatus.BAD_REQUEST,
+  code_analysis_conflict: HttpStatus.CONFLICT,
 };
 
 @Catch(GitHubIntegrationError)

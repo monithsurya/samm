@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { GitHubApiClient } from './github.api-client.js';
 import { GitHubIntegrationError } from './github.errors.js';
+import { isSafeRepositoryPath } from './github.code-analysis.identity.js';
 import {
   classifySourceFile,
   containsLikelySecret,
@@ -258,6 +259,44 @@ export class GitHubIngestionService {
       file: { ...publicMetadata, contentHashSha256: sourceBlob.contentHashSha256 },
       content,
     };
+  }
+
+  async readIngestedFileForAnalysis(
+    ingestionJobId: string,
+    path: string,
+    blobSha: string,
+  ): Promise<{ content: string; contentHashSha256: string } | null> {
+    if (!isSafeRepositoryPath(path) || !/^[0-9a-f]{40,64}$/i.test(blobSha)) {
+      throw new GitHubIntegrationError('invalid_code_analysis_request');
+    }
+    assertSourceEncryptionConfigured();
+    const source = await this.persistence.analysisFileByPath(ingestionJobId, path, blobSha);
+    if (
+      !source || source.scanStatus !== 'safe' || source.blobSha !== blobSha ||
+      source.ciphertext === null || source.iv === null || source.authTag === null ||
+      source.contentHashSha256 === null || source.scannerVersion === null
+    ) return null;
+
+    const bytes = decryptSourceContent(source.repositoryId, blobSha, {
+      ciphertext: source.ciphertext,
+      iv: source.iv,
+      authTag: source.authTag,
+      encryptionKeyVersion: source.encryptionKeyVersion,
+    });
+    if (sha256SourceContent(bytes) !== source.contentHashSha256) {
+      bytes.fill(0);
+      throw new GitHubIntegrationError('source_decryption_failed');
+    }
+    let content: string;
+    try {
+      content = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch {
+      bytes.fill(0);
+      throw new GitHubIntegrationError('source_decryption_failed');
+    }
+    bytes.fill(0);
+    if (containsLikelySecret(content)) return null;
+    return { content, contentHashSha256: source.contentHashSha256 };
   }
 
   private async ingestFile(

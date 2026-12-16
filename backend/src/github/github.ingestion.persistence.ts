@@ -62,6 +62,14 @@ export interface IngestionFileRecord {
   sourceBlobId: string | null;
 }
 
+export interface IngestedSnapshotRecord {
+  repositoryId: string;
+  ingestionJobId: string;
+  commitSha: string;
+  baseCommitSha: string | null;
+  defaultBranch: string | null;
+}
+
 export class GitHubIngestionPersistence {
   private readonly prisma: PrismaService;
 
@@ -936,5 +944,98 @@ export class GitHubIngestionPersistence {
     });
     if (!file) throw new GitHubIntegrationError('repository_not_found');
     return { repositoryId: repository.id, file };
+  }
+
+  async analysisSnapshot(externalId: bigint, commitSha?: string): Promise<IngestedSnapshotRecord> {
+    const repository = await this.prisma.gitHubRepository.findUnique({
+      where: { externalId },
+      select: { id: true },
+    });
+    if (!repository) throw new GitHubIntegrationError('repository_not_found');
+
+    const job = commitSha
+      ? await this.prisma.gitHubIngestionJob.findFirst({
+          where: { repositoryId: repository.id, commitSha, status: 'completed' },
+          orderBy: { completedAt: 'desc' },
+          select: { id: true, commitSha: true, baseCommitSha: true, defaultBranch: true },
+        })
+      : await this.getActiveCompletedSnapshot(repository.id);
+    if (!job?.commitSha) throw new GitHubIntegrationError('code_analysis_snapshot_not_found');
+    return {
+      repositoryId: repository.id,
+      ingestionJobId: job.id,
+      commitSha: job.commitSha,
+      baseCommitSha: job.baseCommitSha,
+      defaultBranch: job.defaultBranch,
+    };
+  }
+
+  private async getActiveCompletedSnapshot(repositoryId: string) {
+    const state = await this.prisma.gitHubRepositoryIngestion.findUnique({
+      where: { repositoryId },
+      select: { activeJobId: true },
+    });
+    if (!state?.activeJobId) return null;
+    const job = await this.prisma.gitHubIngestionJob.findUnique({
+      where: { id: state.activeJobId },
+      select: { id: true, commitSha: true, baseCommitSha: true, defaultBranch: true, status: true },
+    });
+    return job?.status === 'completed' ? job : null;
+  }
+
+  async analysisFilePage(ingestionJobId: string, cursor: string | undefined, limit: number) {
+    return this.prisma.gitHubIngestionFile.findMany({
+      where: {
+        jobId: ingestionJobId,
+        ...(cursor ? { path: { gt: cursor } } : {}),
+      },
+      orderBy: { path: 'asc' },
+      take: limit,
+      select: {
+        path: true,
+        blobSha: true,
+        size: true,
+        eligible: true,
+        status: true,
+        skipReason: true,
+      },
+    });
+  }
+
+  async analysisFileByPath(ingestionJobId: string, path: string, blobSha: string) {
+    return this.prisma.gitHubIngestionFile.findUnique({
+      where: { jobId_path: { jobId: ingestionJobId, path } },
+      select: {
+        eligible: true,
+        status: true,
+        blobSha: true,
+        job: { select: { repositoryId: true } },
+        sourceBlob: {
+          select: {
+            blobSha: true,
+            contentHashSha256: true,
+            ciphertext: true,
+            iv: true,
+            authTag: true,
+            encryptionKeyVersion: true,
+            scannerVersion: true,
+            scanStatus: true,
+          },
+        },
+      },
+    }).then((file) => {
+      if (!file || !file.eligible || file.status !== 'ingested' || file.blobSha !== blobSha) return null;
+      return {
+        repositoryId: file.job.repositoryId,
+        blobSha: file.sourceBlob?.blobSha ?? null,
+        contentHashSha256: file.sourceBlob?.contentHashSha256 ?? null,
+        ciphertext: file.sourceBlob?.ciphertext ?? null,
+        iv: file.sourceBlob?.iv ?? null,
+        authTag: file.sourceBlob?.authTag ?? null,
+        encryptionKeyVersion: file.sourceBlob?.encryptionKeyVersion ?? null,
+        scannerVersion: file.sourceBlob?.scannerVersion ?? null,
+        scanStatus: file.sourceBlob?.scanStatus ?? null,
+      };
+    });
   }
 }

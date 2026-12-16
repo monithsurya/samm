@@ -17,7 +17,11 @@ export type GitHubErrorCategory =
   | 'repository_too_large'
   | 'ingestion_job_not_found'
   | 'invalid_ingestion_request'
-  | 'ingestion_conflict';
+  | 'ingestion_conflict'
+  | 'code_analysis_job_not_found'
+  | 'code_analysis_snapshot_not_found'
+  | 'invalid_code_analysis_request'
+  | 'code_analysis_conflict';
 
 export class GitHubIntegrationError extends Error {
   readonly category: GitHubErrorCategory;
