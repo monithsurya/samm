@@ -60,14 +60,14 @@ export class ScenariosService {
 
   constructor(
     persistence: ScenariosPersistence,
+    engine: ScenariosEngine,
     impactService: ImpactService,
     impactPersistence: ImpactPersistence,
-    engine: ScenariosEngine = new ScenariosEngine(),
   ) {
     this.persistence = persistence;
+    this.engine = engine;
     this.impactService = impactService;
     this.impactPersistence = impactPersistence;
-    this.engine = engine;
   }
 
   async createScenario(dto: CreateScenarioDto) {
