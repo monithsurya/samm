@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
   FileClock,
   FileText,
   GitCompareArrows,
   LayoutDashboard,
+  LogOut,
   Menu,
   Network,
   Plus,
@@ -17,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import styles from "@/app/workspace/connected/dashboard.module.css";
+import { useAuth } from "@/components/auth/auth-provider";
 
 const overviewHref = "/workspace/connected";
 const workspaceItems = [
@@ -41,10 +43,28 @@ function activeSlug(pathname: string) {
 
 export function NexusShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, logout } = useAuth();
   const active = activeSlug(pathname);
   const currentItem = allItems.find((item) => item.slug === active) ?? workspaceItems[0];
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const closeNavigation = () => setMobileNavigationOpen(false);
+
+  const displayName = user?.name?.trim() || user?.email || "Y workspace";
+  const displayEmail = user?.email || "Signed in";
+  const avatarInitial = (user?.name?.trim()?.[0] || user?.email?.[0] || "Y").toUpperCase();
+
+  async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await logout();
+      router.replace("/signin");
+    } finally {
+      setSigningOut(false);
+    }
+  }
 
   return (
     <div className={styles.appShell}>
@@ -89,11 +109,26 @@ export function NexusShell({ children }: { children: ReactNode }) {
             <span><strong>Mnema connection</strong><small>Not connected</small></span>
             <span className={styles.connectionMiniDot} />
           </Link>
-          <Link className={styles.profileButton} href={`${overviewHref}/settings#appearance`} onClick={closeNavigation}>
-            <span className={styles.avatar}>Y</span>
-            <span className={styles.profileText}><strong>Workspace settings</strong><small>Appearance</small></span>
+          <Link className={styles.profileButton} href={`${overviewHref}/settings#account`} onClick={closeNavigation}>
+            <span className={styles.avatar}>
+              {user?.avatarUrl ? (
+                <img src={user.avatarUrl} alt="" referrerPolicy="no-referrer" className={styles.avatarImage} />
+              ) : (
+                avatarInitial
+              )}
+            </span>
+            <span className={styles.profileText}><strong>{displayName}</strong><small>{displayEmail}</small></span>
             <Settings2 size={14} className={styles.profileHelp} aria-hidden="true" />
           </Link>
+          <button
+            type="button"
+            className={styles.signOutButton}
+            onClick={() => void handleSignOut()}
+            disabled={signingOut}
+          >
+            <LogOut size={14} aria-hidden="true" />
+            <span>{signingOut ? "Signing out…" : "Sign out"}</span>
+          </button>
         </div>
       </aside>
 
@@ -108,7 +143,13 @@ export function NexusShell({ children }: { children: ReactNode }) {
             </div>
           </div>
           <div className={styles.topbarActions}>
-            <Link className={styles.topbarProfile} href={`${overviewHref}/settings#appearance`} aria-label="Workspace settings">Y</Link>
+            <Link className={styles.topbarProfile} href={`${overviewHref}/settings#account`} aria-label="Account settings">
+              {user?.avatarUrl ? (
+                <img src={user.avatarUrl} alt="" referrerPolicy="no-referrer" className={styles.avatarImage} />
+              ) : (
+                avatarInitial
+              )}
+            </Link>
           </div>
         </header>
         <div className={styles.routeContent}>{children}</div>

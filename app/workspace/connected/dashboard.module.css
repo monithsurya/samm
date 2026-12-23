@@ -63,7 +63,11 @@
 .connectionMini small { color: var(--dim); font-size: .6rem; }
 .profileButton { display: flex; align-items: center; gap: .62rem; border: 1px solid transparent; border-radius: 7px; padding: .55rem .4rem; background: transparent; text-align: left; cursor: pointer; }
 .profileButton:hover { border-color: var(--line); background: rgba(255,255,255,.025); }
-.avatar, .topbarProfile > span { display: grid; width: 1.8rem; height: 1.8rem; flex: 0 0 auto; place-items: center; border: 1px solid rgba(255,255,255,.16); border-radius: 50%; background: #242424; color: #e5e5e5; font-size: .7rem; font-weight: 600; }
+.avatar, .topbarProfile > span { display: grid; width: 1.8rem; height: 1.8rem; flex: 0 0 auto; place-items: center; overflow: hidden; border: 1px solid rgba(255,255,255,.16); border-radius: 50%; background: #242424; color: #e5e5e5; font-size: .7rem; font-weight: 600; }
+.avatarImage { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.signOutButton { display: flex; width: 100%; min-height: 2.1rem; align-items: center; gap: .58rem; border: 1px solid transparent; border-radius: 6px; padding: 0 .58rem; background: transparent; color: #9c9c9c; font-size: .7rem; cursor: pointer; transition: background .2s ease, color .2s ease, border-color .2s ease; }
+.signOutButton:hover:not(:disabled) { border-color: var(--line); background: rgba(255,255,255,.035); color: #f5f5f5; }
+.signOutButton:disabled { opacity: .6; cursor: not-allowed; }
 .profileHelp { color: #797979; }
 .workspacePickerWrap, .profileWrap { position: relative; }
 .sidebarMenu, .headerProfileMenu { position: absolute; z-index: 30; display: grid; min-width: 224px; gap: .38rem; border: 1px solid var(--line-strong); border-radius: 7px; padding: .78rem; background: #111111; box-shadow: 0 14px 32px rgba(0,0,0,.45); }
@@ -86,7 +90,7 @@
 .connectionBadge { display: inline-flex; align-items: center; gap: .42rem; border: 1px solid rgba(164,164,164,.19); border-radius: 5px; padding: .34rem .58rem; color: #c7c7c7; font: 500 .57rem/1 var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .06em; }
 .connectionBadge > span { width: .35rem; height: .35rem; border: 1px solid #b5b5b5; border-radius: 50%; }
 .headerProfileMenu { top: calc(100% + .55rem); right: 0; }
-.topbarProfile { display: grid; width: 1.8rem; height: 1.8rem; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; background: #171717; color: #ededed; font-size: .7rem; font-weight: 600; }
+.topbarProfile { display: grid; width: 1.8rem; height: 1.8rem; place-items: center; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 50%; background: #171717; color: #ededed; font-size: .7rem; font-weight: 600; }
 .mobileMenuButton { display: none; width: 2rem; height: 2rem; place-items: center; border: 1px solid var(--line); border-radius: 6px; background: #111111; cursor: pointer; }
 
 .content { width: min(100%, 1440px); margin: 0 auto; padding: 2.8rem clamp(1.35rem, 3.4vw, 3.4rem) 1.7rem; }
